@@ -377,13 +377,13 @@ export function SmileAuraMobileTemplate({
                   onSelectKey?.(`m-service-${service.id}`);
                   onOpenModal({ type: 'service', service });
                 }}
-                className={`flex flex-col items-center justify-center text-center rounded-2xl bg-[#EEF3F9] border px-3 py-6 min-h-[156px] active:bg-[#E2EAF4] transition-all cursor-pointer ${
+                className={`group flex flex-col items-center justify-between text-center rounded-2xl bg-[#EEF3F9] border px-3 py-5 min-h-[168px] active:bg-[#E2EAF4] transition-all cursor-pointer ${
                   activeKey === `m-service-${service.id}`
                     ? 'neon-active bg-white'
                     : 'border-[#DCE4EE]/80'
                 }`}
               >
-                <div className="mb-3">
+                <div className="mb-2.5">
                   <MobileServiceIcon type={service.icon} />
                 </div>
                 <span className="text-[17px] font-semibold text-[#0E253F] leading-[1.3]">
@@ -392,6 +392,15 @@ export function SmileAuraMobileTemplate({
                       {line}
                     </span>
                   ))}
+                </span>
+                <span
+                  className={`mt-3 inline-flex items-center justify-center w-8.5 h-8.5 rounded-full border shadow-xs transition-all duration-200 ${
+                    activeKey === `m-service-${service.id}`
+                      ? 'bg-[#0E253F] border-[#2f96ff] text-white'
+                      : 'bg-white border-[#CBD5E1] text-[#0E253F]'
+                  }`}
+                >
+                  <ArrowRight className="w-4.5 h-4.5 rtl:rotate-180" strokeWidth={2.1} />
                 </span>
               </button>
             ))}

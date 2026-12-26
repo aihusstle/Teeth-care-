@@ -322,8 +322,14 @@ export function SmileAuraTemplate() {
                       ))}
                     </span>
 
-                    <span className="mt-5 inline-flex items-center justify-center text-[#0E253F] transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
-                      <ArrowRight className="w-6 h-6 rtl:rotate-180" strokeWidth={1.9} />
+                    <span
+                      className={`mt-5 inline-flex items-center justify-center w-10 h-10 rounded-full border shadow-xs transition-all duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 ${
+                        activeKey === `service-${service.id}`
+                          ? 'bg-[#0E253F] border-[#2f96ff] text-white'
+                          : 'bg-white border-[#CBD5E1] text-[#0E253F] group-hover:bg-[#0E253F] group-hover:border-[#0E253F] group-hover:text-white'
+                      }`}
+                    >
+                      <ArrowRight className="w-5 h-5 rtl:rotate-180" strokeWidth={2.1} />
                     </span>
                   </button>
                 ))}
