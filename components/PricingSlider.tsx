@@ -44,7 +44,7 @@ export function PricingSlider({
     if (card) {
       card.scrollIntoView({
         behavior: 'smooth',
-        inline: 'start',
+        inline: compact ? 'center' : 'start',
         block: 'nearest',
       });
     }
@@ -56,11 +56,17 @@ export function PricingSlider({
     if (!track) return;
     const children = Array.from(track.children) as HTMLElement[];
     const trackRect = track.getBoundingClientRect();
+    const trackAnchor = compact
+      ? trackRect.left + trackRect.width / 2
+      : trackRect.left;
     let closest = 0;
     let minDiff = Infinity;
     children.forEach((child, idx) => {
       const rect = child.getBoundingClientRect();
-      const diff = Math.abs(rect.left - trackRect.left);
+      const childAnchor = compact
+        ? rect.left + rect.width / 2
+        : rect.left;
+      const diff = Math.abs(childAnchor - trackAnchor);
       if (diff < minDiff) {
         minDiff = diff;
         closest = idx;
@@ -73,13 +79,13 @@ export function PricingSlider({
     <section
       id={id}
       className={`w-full bg-[#F6F9FC] border-y border-[#E5ECF4] ${
-        compact ? 'py-11 px-4' : 'py-[clamp(48px,4.8vw,74px)] px-[4%]'
+        compact ? 'py-10' : 'py-[clamp(48px,4.8vw,74px)] px-[4%]'
       }`}
     >
       {/* Centered Header (Matches All Other Section Headings) */}
       <div
         className={`flex flex-col items-center text-center ${
-          compact ? 'mb-6' : 'mb-10'
+          compact ? 'mb-5 px-4' : 'mb-10'
         }`}
       >
         <LinedKicker align="center">
@@ -107,8 +113,8 @@ export function PricingSlider({
       <div
         ref={trackRef}
         onScroll={handleScroll}
-        className={`flex overflow-x-auto snap-x snap-mandatory scroll-smooth pt-3 pb-6 px-2 ${
-          compact ? 'gap-3.5' : 'gap-6'
+        className={`flex overflow-x-auto snap-x snap-mandatory scroll-smooth pt-3 pb-6 ${
+          compact ? 'gap-3.5 px-[calc(50%-min(32vw,119px))]' : 'gap-6 px-2'
         }`}
         style={{ scrollbarWidth: 'thin' }}
       >
@@ -130,27 +136,27 @@ export function PricingSlider({
                 onSelectPlan(plan);
               }
             }}
-            className={`group snap-start shrink-0 flex flex-col rounded-3xl bg-white border transition-all overflow-hidden cursor-pointer ${
+            className={`group shrink-0 flex flex-col bg-white border transition-all overflow-hidden cursor-pointer ${
               isCardActive
                 ? 'neon-active'
                 : 'border-[#DCE4EE] hover:border-[#0E253F]/40'
             } ${
               compact
-                ? 'w-[78vw] max-w-[290px]'
-                : 'w-[calc((100%-3rem)/3)] min-w-[320px] max-w-[440px]'
+                ? 'snap-center rounded-2xl w-[64vw] max-w-[238px]'
+                : 'snap-start rounded-3xl w-[calc((100%-3rem)/3)] min-w-[320px] max-w-[440px]'
             }`}
           >
             {/* Top Ultra-Cinematic Service Photo for Every Price Card */}
             <div
               className={`relative w-full overflow-hidden bg-[#EAF1F8] border-b border-[#DCE4EE] ${
-                compact ? 'h-[144px]' : 'aspect-[16/10]'
+                compact ? 'h-[112px]' : 'aspect-[16/10]'
               }`}
             >
               <Image
                 src={getPricingImage(plan.id)}
                 alt={plan.serviceTitle}
                 fill
-                sizes={compact ? '290px' : '(max-width: 1280px) 34vw, 440px'}
+                sizes={compact ? '238px' : '(max-width: 1280px) 34vw, 440px'}
                 referrerPolicy="no-referrer"
                 className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.05]"
               />
@@ -159,7 +165,9 @@ export function PricingSlider({
                 aria-hidden="true"
               />
               {plan.badge && (
-                <span className="absolute top-3 start-3 px-3 py-0.5 rounded-full bg-[#0E253F]/90 backdrop-blur-sm text-white text-[12.5px] font-bold tracking-wide whitespace-nowrap shadow-sm">
+                <span className={`absolute top-2.5 start-2.5 rounded-full bg-[#0E253F]/90 backdrop-blur-sm text-white font-bold tracking-wide whitespace-nowrap shadow-sm ${
+                  compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-0.5 text-[12.5px]'
+                }`}>
                   {plan.badge}
                 </span>
               )}
@@ -167,21 +175,21 @@ export function PricingSlider({
 
             {/* Card Content: Short & concise on mobile; full info inside modal when tapped */}
             {compact ? (
-              <div className="flex flex-col p-4">
-                <h3 className="font-serif text-[20px] font-semibold text-[#0E253F] leading-snug truncate">
+              <div className="flex flex-col p-3">
+                <h3 className="font-serif text-[16.5px] font-semibold text-[#0E253F] leading-snug truncate">
                   {plan.serviceTitle}
                 </h3>
 
-                <div className="mt-2 flex items-baseline gap-1.5">
-                  <span className="text-[28px] font-bold text-[#0E253F] tabular-nums leading-none">
+                <div className="mt-1.5 flex items-baseline gap-1">
+                  <span className="text-[22px] font-bold text-[#0E253F] tabular-nums leading-none">
                     {plan.price}
                   </span>
-                  <span className="text-[14.5px] font-medium text-[#3A4D63]">
+                  <span className="text-[12.5px] font-medium text-[#3A4D63]">
                     / {plan.unit}
                   </span>
                 </div>
 
-                <p className="mt-2 text-[14.5px] leading-[1.42] text-[#1E2E42] line-clamp-2">
+                <p className="mt-1.5 text-[12.5px] leading-[1.4] text-[#1E2E42] line-clamp-2">
                   {plan.summary}
                 </p>
 
@@ -192,12 +200,12 @@ export function PricingSlider({
                     onSelectKey?.(`pricing-book-${plan.id}`);
                     onBookPlan(plan);
                   }}
-                  className={`mt-3.5 w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#0E253F] text-white text-[15px] font-semibold border border-transparent neon-book-pulse whitespace-nowrap cursor-pointer ${
+                  className={`mt-2.5 w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-[#0E253F] text-white text-[13.5px] font-semibold border border-transparent neon-book-pulse whitespace-nowrap cursor-pointer ${
                     activeKey === `pricing-book-${plan.id}` ? 'neon-active' : ''
                   }`}
                 >
                   {content.bookBtn}
-                  <ArrowRight className="w-4 h-4 rtl:rotate-180" strokeWidth={2.2} />
+                  <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" strokeWidth={2.2} />
                 </button>
               </div>
             ) : (

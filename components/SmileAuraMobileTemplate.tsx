@@ -52,7 +52,7 @@ interface SmileAuraMobileTemplateProps {
 }
 
 function MobileServiceIcon({ type }: { type: ServiceItem['icon'] }) {
-  const cls = 'w-11 h-11 text-[#0E253F]';
+  const cls = 'w-8.5 h-8.5 text-[#0E253F]';
   switch (type) {
     case 'general':
       return <Stethoscope className={cls} strokeWidth={1.55} />;
@@ -368,7 +368,7 @@ export function SmileAuraMobileTemplate({
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 gap-3.5 items-stretch">
+          <div className="grid grid-cols-2 gap-2.5 items-stretch">
             {content.mobileServices.map((service) => (
               <button
                 key={service.id}
@@ -377,16 +377,16 @@ export function SmileAuraMobileTemplate({
                   onSelectKey?.(`m-service-${service.id}`);
                   onOpenModal({ type: 'service', service });
                 }}
-                className={`group flex flex-col items-center justify-between text-center rounded-2xl bg-[#EEF3F9] border px-3 py-5 min-h-[168px] active:bg-[#E2EAF4] transition-all cursor-pointer ${
+                className={`group flex flex-col items-center justify-between text-center rounded-xl bg-[#EEF3F9] border px-2.5 py-3.5 min-h-[132px] active:bg-[#E2EAF4] transition-all cursor-pointer ${
                   activeKey === `m-service-${service.id}`
                     ? 'neon-active bg-white'
                     : 'border-[#DCE4EE]/80'
                 }`}
               >
-                <div className="mb-2.5">
+                <div className="mb-1.5">
                   <MobileServiceIcon type={service.icon} />
                 </div>
-                <span className="text-[17px] font-semibold text-[#0E253F] leading-[1.3]">
+                <span className="text-[14.5px] font-semibold text-[#0E253F] leading-[1.28]">
                   {service.lines.map((line) => (
                     <span key={line} className="block">
                       {line}
@@ -394,13 +394,13 @@ export function SmileAuraMobileTemplate({
                   ))}
                 </span>
                 <span
-                  className={`mt-3 inline-flex items-center justify-center w-8.5 h-8.5 rounded-full border shadow-xs transition-all duration-200 ${
+                  className={`mt-2.5 inline-flex items-center justify-center w-7.5 h-7.5 rounded-full border shadow-xs transition-all duration-200 ${
                     activeKey === `m-service-${service.id}`
                       ? 'bg-[#0E253F] border-[#2f96ff] text-white'
                       : 'bg-white border-[#CBD5E1] text-[#0E253F]'
                   }`}
                 >
-                  <ArrowRight className="w-4.5 h-4.5 rtl:rotate-180" strokeWidth={2.1} />
+                  <ArrowRight className="w-4 h-4 rtl:rotate-180" strokeWidth={2.1} />
                 </span>
               </button>
             ))}
@@ -482,7 +482,7 @@ export function SmileAuraMobileTemplate({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3.5 items-stretch">
+          <div className="grid grid-cols-2 gap-2.5 items-stretch">
             {content.specialists.map((doctor) => (
               <button
                 key={doctor.id}
@@ -491,30 +491,41 @@ export function SmileAuraMobileTemplate({
                   onSelectKey?.(`m-doctor-${doctor.id}`);
                   onOpenModal({ type: 'doctor', doctor });
                 }}
-                className={`flex flex-col text-center rounded-2xl bg-[#EEF3F9] border hover:border-[#0E253F]/40 overflow-hidden cursor-pointer transition-all ${
+                className={`group flex flex-col text-center rounded-xl bg-[#EEF3F9] border hover:border-[#0E253F]/40 overflow-hidden cursor-pointer transition-all ${
                   activeKey === `m-doctor-${doctor.id}`
                     ? 'neon-active bg-white'
                     : 'border-[#DCE4EE]/80'
                 }`}
               >
-                <div className="relative w-full aspect-square border-b border-[#DCE4EE] bg-[#EEF3F9] overflow-hidden">
+                <div className="relative w-full aspect-[1/0.86] border-b border-[#DCE4EE] bg-[#EEF3F9] overflow-hidden">
                   <Image
                     src={getSpecialistImage(doctor.id)}
                     alt={doctor.name}
                     fill
                     quality={78}
-                    sizes="(max-width: 768px) 46vw, 240px"
+                    sizes="(max-width: 768px) 44vw, 220px"
                     referrerPolicy="no-referrer"
                     className="object-cover object-top"
                   />
                 </div>
-                <div className="w-full px-2.5 py-3.5 text-center">
-                  <h3 className="text-[16px] font-bold text-[#0E253F] leading-snug">
-                    {doctor.name}
-                  </h3>
-                  <p className="mt-0.5 text-[14px] font-medium text-[#1E2E42] leading-snug">
-                    {doctor.role}
-                  </p>
+                <div className="w-full flex-1 flex flex-col items-center justify-between px-2 py-2.5 text-center">
+                  <div>
+                    <h3 className="text-[14px] font-bold text-[#0E253F] leading-snug">
+                      {doctor.name}
+                    </h3>
+                    <p className="mt-0.5 text-[12px] font-medium text-[#1E2E42] leading-snug">
+                      {doctor.role}
+                    </p>
+                  </div>
+                  <span
+                    className={`mt-2 inline-flex items-center justify-center w-7.5 h-7.5 rounded-full border shadow-xs transition-all duration-200 ${
+                      activeKey === `m-doctor-${doctor.id}`
+                        ? 'bg-[#0E253F] border-[#2f96ff] text-white'
+                        : 'bg-white border-[#CBD5E1] text-[#0E253F]'
+                    }`}
+                  >
+                    <ArrowRight className="w-4 h-4 rtl:rotate-180" strokeWidth={2.1} />
+                  </span>
                 </div>
               </button>
             ))}
@@ -609,7 +620,7 @@ export function SmileAuraMobileTemplate({
               <ArrowLeft className="w-5 h-5" strokeWidth={2} />
             </button>
 
-            <div className="w-full mx-3 rounded-2xl border border-[#DCE4EE] bg-white px-5 py-6 shadow-[0_2px_10px_rgba(14,37,63,0.04)] min-h-[188px] flex items-center">
+            <div className="w-full mx-3 rounded-xl border border-[#DCE4EE] bg-white px-3.5 py-4 shadow-[0_2px_10px_rgba(14,37,63,0.04)] min-h-[138px] flex items-center">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeTestimonial.id}
@@ -617,17 +628,17 @@ export function SmileAuraMobileTemplate({
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -10 }}
                   transition={{ duration: 0.18 }}
-                  className="w-full grid grid-cols-[34%_66%] items-center gap-3.5"
+                  className="w-full grid grid-cols-[28%_72%] items-center gap-3"
                 >
                   <div className="flex justify-center">
                     {activeTestimonial.id === 'sarah-m' ? (
-                      <div className="relative w-[88px] h-[88px] rounded-full overflow-hidden border-2 border-[#DCE4EE] bg-[#EEF3F9] shrink-0 shadow-sm">
+                      <div className="relative w-[64px] h-[64px] rounded-full overflow-hidden border-2 border-[#DCE4EE] bg-[#EEF3F9] shrink-0 shadow-sm">
                         <Image
                           src={CLINIC_IMAGES.patientSarah}
                           alt={activeTestimonial.author}
                           fill
                           quality={78}
-                          sizes="100px"
+                          sizes="80px"
                           referrerPolicy="no-referrer"
                           className="object-cover object-[74%_24%] scale-[1.55]"
                         />
@@ -636,26 +647,26 @@ export function SmileAuraMobileTemplate({
                       <MonogramPortrait
                         name={activeTestimonial.author}
                         variant="avatar"
-                        className="w-[88px] h-[88px] shrink-0"
+                        className="w-[64px] h-[64px] shrink-0"
                       />
                     )}
                   </div>
                   <div className="min-w-0">
                     <div
-                      className="flex items-center gap-1 mb-2"
+                      className="flex items-center gap-0.5 mb-1.5"
                       aria-label={`${activeTestimonial.rating} out of 5 stars`}
                     >
                       {Array.from({ length: activeTestimonial.rating }).map((_, idx) => (
                         <Star
                           key={idx}
-                          className="w-4.5 h-4.5 text-[#C8962E] fill-[#C8962E]"
+                          className="w-4 h-4 text-[#C8962E] fill-[#C8962E]"
                         />
                       ))}
                     </div>
-                    <blockquote className="text-[15px] font-medium text-[#0E253F] leading-[1.48]">
+                    <blockquote className="text-[13.5px] font-medium text-[#0E253F] leading-[1.45]">
                       {activeTestimonial.quote}
                     </blockquote>
-                    <p className="mt-2 text-[15px] font-bold text-[#0E253F]">
+                    <p className="mt-1.5 text-[13.5px] font-bold text-[#0E253F]">
                       {activeTestimonial.author}
                     </p>
                   </div>
@@ -701,7 +712,7 @@ export function SmileAuraMobileTemplate({
             </p>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {content.faqs.map((item) => {
               const isOpen = openFaqId === item.id;
               return (
@@ -720,14 +731,14 @@ export function SmileAuraMobileTemplate({
                       setOpenFaqId(isOpen ? null : item.id);
                     }}
                     aria-expanded={isOpen}
-                    className="w-full flex items-center justify-between gap-3 px-4 py-4 text-start text-[17px] font-semibold text-[#0E253F] cursor-pointer"
+                    className="w-full flex items-center justify-between gap-2.5 px-3.5 py-3 text-start text-[15px] font-semibold text-[#0E253F] cursor-pointer"
                   >
                     <span>{item.question}</span>
                     <span className="shrink-0 text-[#0E253F]">
                       {isOpen ? (
-                        <Minus className="w-5 h-5" strokeWidth={2.2} />
+                        <Minus className="w-4.5 h-4.5" strokeWidth={2.2} />
                       ) : (
-                        <Plus className="w-5 h-5" strokeWidth={2.2} />
+                        <Plus className="w-4.5 h-4.5" strokeWidth={2.2} />
                       )}
                     </span>
                   </button>
@@ -740,7 +751,7 @@ export function SmileAuraMobileTemplate({
                         transition={{ duration: 0.2 }}
                         className="overflow-hidden"
                       >
-                        <p className="px-4 pb-4 pt-2 text-[16px] font-medium leading-[1.58] text-[#1E2E42] border-t border-[#E8EEF5]">
+                        <p className="px-3.5 pb-3 pt-2 text-[14px] font-medium leading-[1.52] text-[#1E2E42] border-t border-[#E8EEF5]">
                           {item.answer}
                         </p>
                       </motion.div>
@@ -756,24 +767,24 @@ export function SmileAuraMobileTemplate({
             MOBILE ROUNDED NAVY CTA CARD
         ═══════════════════════════════════════════════════ */}
         <section className="w-full bg-white px-4 pt-2 pb-10">
-          <div className="rounded-3xl bg-[#0E253F] text-white px-6 py-9 text-center flex flex-col items-center">
+          <div className="rounded-2xl bg-[#0E253F] text-white px-5 py-7 text-center flex flex-col items-center">
             <span
-              className="flex items-center justify-center w-14 h-14 rounded-2xl border-2 border-white/75 text-white mb-4"
+              className="flex items-center justify-center w-11 h-11 rounded-xl border-2 border-white/75 text-white mb-3"
               aria-hidden="true"
             >
-              <Smile className="w-8 h-8" strokeWidth={1.6} />
+              <Smile className="w-6.5 h-6.5" strokeWidth={1.6} />
             </span>
-            <h2 className="font-serif text-[27px] font-medium leading-[1.2] text-white text-balance">
+            <h2 className="font-serif text-[23px] font-medium leading-[1.2] text-white text-balance">
               {content.ctaHeading}
             </h2>
-            <p className="mt-2.5 text-[17px] text-white/90">{content.ctaSub}</p>
+            <p className="mt-2 text-[15px] text-white/90">{content.ctaSub}</p>
             <button
               type="button"
               onClick={() => {
                 onSelectKey?.('m-book-banner');
                 onOpenModal({ type: 'book' });
               }}
-              className={`mt-6 inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-[#0E253F] text-[16px] font-bold border border-transparent neon-book-pulse-dark whitespace-nowrap cursor-pointer ${
+              className={`mt-5 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#0E253F] text-[15px] font-bold border border-transparent neon-book-pulse-dark whitespace-nowrap cursor-pointer ${
                 activeKey === 'm-book-banner' ? 'neon-active-dark' : ''
               }`}
             >

@@ -135,7 +135,7 @@ export function GallerySection({
         {/* STRIP 1 — Deep Navy Band */}
         <div
           className={`relative w-full bg-[#0A1E36] ${
-            compact ? 'py-4' : 'py-6'
+            compact ? 'py-3' : 'py-6'
           }`}
           style={{
             backgroundImage:
@@ -174,7 +174,7 @@ export function GallerySection({
           >
             <div
               className={`${paused ? '' : 'gallery-track-left'} flex w-max py-2 ${
-                compact ? 'gap-3.5 px-2' : 'gap-6 px-3'
+                compact ? 'gap-2.5 px-2' : 'gap-6 px-3'
               }`}
             >
               {cardsRowOne.map(({ media, meta, originalIdx }, dupIdx) => {
@@ -184,14 +184,14 @@ export function GallerySection({
                   key={`r1-${media.id}-${dupIdx}`}
                   type="button"
                   onClick={() => handleCardClick(originalIdx, media.id)}
-                  className={`gallery-card group relative shrink-0 aspect-[4/3] rounded-2xl overflow-hidden border bg-white/5 text-start cursor-pointer transition-all duration-300 ease-out snap-start ${
+                  className={`gallery-card group relative shrink-0 aspect-[4/3] overflow-hidden border bg-white/5 text-start cursor-pointer transition-all duration-300 ease-out snap-start ${
                     isActive
                       ? 'neon-active-dark z-20'
                       : 'border-white/15'
                   } ${
                     compact
-                      ? 'w-[225px] active:scale-[0.98]'
-                      : 'w-[clamp(320px,26.5vw,400px)] shadow-[0_12px_28px_rgba(0,0,0,0.28)] hover:scale-[1.04] hover:-translate-y-1 hover:border-[#9CC9FF]/80 hover:z-30'
+                      ? 'w-[172px] rounded-xl active:scale-[0.98]'
+                      : 'w-[clamp(320px,26.5vw,400px)] rounded-2xl shadow-[0_12px_28px_rgba(0,0,0,0.28)] hover:scale-[1.04] hover:-translate-y-1 hover:border-[#9CC9FF]/80 hover:z-30'
                   }`}
                 >
                   <Image
@@ -201,7 +201,7 @@ export function GallerySection({
                     loading="lazy"
                     draggable={false}
                     quality={75}
-                    sizes={compact ? '225px' : '400px'}
+                    sizes={compact ? '172px' : '400px'}
                     referrerPolicy="no-referrer"
                     className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.05]"
                   />
@@ -223,13 +223,13 @@ export function GallerySection({
 
                   <div
                     dir={isAr ? 'rtl' : 'ltr'}
-                    className={`absolute inset-x-3 text-start ${
-                      compact ? 'bottom-2.5' : 'bottom-4 inset-x-4'
+                    className={`absolute inset-x-2.5 text-start ${
+                      compact ? 'bottom-2' : 'bottom-4 inset-x-4'
                     }`}
                   >
                     <p
                       className={`font-serif font-semibold text-white leading-snug truncate ${
-                        compact ? 'text-[14px]' : 'text-[clamp(18px,1.4vw,21px)]'
+                        compact ? 'text-[12.5px]' : 'text-[clamp(18px,1.4vw,21px)]'
                       }`}
                     >
                       {meta?.title}
@@ -256,7 +256,7 @@ export function GallerySection({
         {/* STRIP 2 — Counter-Scrolling Deep Navy Band */}
         <div
           className={`relative w-full bg-[#0A1E36] ${
-            compact ? 'py-4' : 'py-6'
+            compact ? 'py-3' : 'py-6'
           }`}
           style={{
             backgroundImage:
@@ -295,7 +295,7 @@ export function GallerySection({
           >
             <div
               className={`${paused ? '' : 'gallery-track-right'} flex w-max py-2 ${
-                compact ? 'gap-3.5 px-2' : 'gap-6 px-3'
+                compact ? 'gap-2.5 px-2' : 'gap-6 px-3'
               }`}
             >
               {cardsRowTwo.map(({ media, meta, originalIdx }, dupIdx) => {
@@ -305,14 +305,14 @@ export function GallerySection({
                   key={`r2-${media.id}-${dupIdx}`}
                   type="button"
                   onClick={() => handleCardClick(originalIdx, media.id)}
-                  className={`gallery-card group relative shrink-0 aspect-[4/3] rounded-2xl overflow-hidden border bg-white/5 text-start cursor-pointer transition-all duration-300 ease-out snap-start ${
+                  className={`gallery-card group relative shrink-0 aspect-[4/3] overflow-hidden border bg-white/5 text-start cursor-pointer transition-all duration-300 ease-out snap-start ${
                     isActive
                       ? 'neon-active-dark z-20'
                       : 'border-white/15'
                   } ${
                     compact
-                      ? 'w-[225px] active:scale-[0.98]'
-                      : 'w-[clamp(320px,26.5vw,400px)] shadow-[0_12px_28px_rgba(0,0,0,0.28)] hover:scale-[1.04] hover:-translate-y-1 hover:border-[#9CC9FF]/80 hover:z-30'
+                      ? 'w-[172px] rounded-xl active:scale-[0.98]'
+                      : 'w-[clamp(320px,26.5vw,400px)] rounded-2xl shadow-[0_12px_28px_rgba(0,0,0,0.28)] hover:scale-[1.04] hover:-translate-y-1 hover:border-[#9CC9FF]/80 hover:z-30'
                   }`}
                 >
                   <Image
@@ -322,7 +322,7 @@ export function GallerySection({
                     loading="lazy"
                     draggable={false}
                     quality={75}
-                    sizes={compact ? '225px' : '400px'}
+                    sizes={compact ? '172px' : '400px'}
                     referrerPolicy="no-referrer"
                     className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.05]"
                   />
@@ -344,13 +344,13 @@ export function GallerySection({
 
                   <div
                     dir={isAr ? 'rtl' : 'ltr'}
-                    className={`absolute inset-x-3 text-start ${
-                      compact ? 'bottom-2.5' : 'bottom-4 inset-x-4'
+                    className={`absolute inset-x-2.5 text-start ${
+                      compact ? 'bottom-2' : 'bottom-4 inset-x-4'
                     }`}
                   >
                     <p
                       className={`font-serif font-semibold text-white leading-snug truncate ${
-                        compact ? 'text-[14px]' : 'text-[clamp(18px,1.4vw,21px)]'
+                        compact ? 'text-[12.5px]' : 'text-[clamp(18px,1.4vw,21px)]'
                       }`}
                     >
                       {meta?.title}

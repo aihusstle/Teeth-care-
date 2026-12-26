@@ -990,9 +990,9 @@ function ClinicModalInner({
         )}
 
         {modal.type === 'doctor' && (
-          <div className="space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-5 items-center">
-              <div className="relative aspect-square rounded-2xl overflow-hidden border border-[#DCE4EE] bg-[#EEF3F9]">
+          <div className="space-y-4 sm:space-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-4 sm:gap-5 items-center">
+              <div className="relative aspect-square w-full max-w-[164px] mx-auto sm:max-w-none sm:mx-0 rounded-2xl overflow-hidden border border-[#DCE4EE] bg-[#EEF3F9]">
                 <Image
                   src={getSpecialistImage(modal.doctor.id)}
                   alt={modal.doctor.name}
@@ -1002,53 +1002,66 @@ function ClinicModalInner({
                   className="object-cover object-top"
                 />
               </div>
-              <div>
-                <p className="text-[18px] font-semibold text-[#3A4D63]">
+              <div className="text-center sm:text-start">
+                <p className="text-[16px] sm:text-[18px] font-semibold text-[#3A4D63]">
                   {modal.doctor.role}
                 </p>
-                <p className="mt-2.5 text-[17.5px] leading-[1.6] text-[#1E2E42]">
+                <p className="mt-2 sm:mt-2.5 text-[15.5px] sm:text-[17.5px] leading-[1.58] text-[#1E2E42]">
                   {modal.doctor.bio}
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="rounded-xl bg-[#EEF3F9] border border-[#DCE4EE] p-4">
-                <span className="inline-flex items-center gap-2 text-[14.5px] font-bold text-[#3A4D63]">
-                  <Award className="w-4.5 h-4.5" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+              <div className="rounded-xl bg-[#EEF3F9] border border-[#DCE4EE] p-3 sm:p-4">
+                <span className="inline-flex items-center gap-2 text-[13.5px] sm:text-[14.5px] font-bold text-[#3A4D63]">
+                  <Award className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                   {m.doctorCredentials}
                 </span>
-                <p className="mt-1 text-[16.5px] font-semibold text-[#0E253F]">
+                <p className="mt-1 text-[15px] sm:text-[16.5px] font-semibold text-[#0E253F]">
                   {modal.doctor.credentials}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#EEF3F9] border border-[#DCE4EE] p-4">
-                <span className="inline-flex items-center gap-2 text-[14.5px] font-bold text-[#3A4D63]">
-                  <ShieldCheck className="w-4.5 h-4.5" />
+              <div className="rounded-xl bg-[#EEF3F9] border border-[#DCE4EE] p-3 sm:p-4">
+                <span className="inline-flex items-center gap-2 text-[13.5px] sm:text-[14.5px] font-bold text-[#3A4D63]">
+                  <ShieldCheck className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                   {m.doctorExperience}
                 </span>
-                <p className="mt-1 text-[16.5px] font-semibold text-[#0E253F]">
+                <p className="mt-1 text-[15px] sm:text-[16.5px] font-semibold text-[#0E253F]">
                   {modal.doctor.experience}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#EEF3F9] border border-[#DCE4EE] p-4">
-                <span className="inline-flex items-center gap-2 text-[14.5px] font-bold text-[#3A4D63]">
-                  <Globe className="w-4.5 h-4.5" />
+              <div className="rounded-xl bg-[#EEF3F9] border border-[#DCE4EE] p-3 sm:p-4">
+                <span className="inline-flex items-center gap-2 text-[13.5px] sm:text-[14.5px] font-bold text-[#3A4D63]">
+                  <Globe className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                   {m.doctorLanguages}
                 </span>
-                <p className="mt-1 text-[16.5px] font-semibold text-[#0E253F]">
+                <p className="mt-1 text-[15px] sm:text-[16.5px] font-semibold text-[#0E253F]">
                   {modal.doctor.languages}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#EEF3F9] border border-[#DCE4EE] p-4">
-                <span className="inline-flex items-center gap-2 text-[14.5px] font-bold text-[#3A4D63]">
-                  <Clock className="w-4.5 h-4.5" />
+              <div className="rounded-xl bg-[#EEF3F9] border border-[#DCE4EE] p-3 sm:p-4">
+                <span className="inline-flex items-center gap-2 text-[13.5px] sm:text-[14.5px] font-bold text-[#3A4D63]">
+                  <Clock className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                   {m.doctorAvailability}
                 </span>
-                <p className="mt-1 text-[16.5px] font-semibold text-[#0E253F]">
+                <p className="mt-1 text-[15px] sm:text-[16.5px] font-semibold text-[#0E253F]">
                   {modal.doctor.availability}
                 </p>
               </div>
+            </div>
+
+            {/* Mobile-only glowing booking CTA after reading all doctor details (no WhatsApp) */}
+            <div className="sm:hidden pt-2 pb-1">
+              <button
+                type="button"
+                onClick={() => onBookService(allBookingChoices[0].value, modal.doctor.name)}
+                className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#0E253F] text-white text-[15.5px] font-semibold border border-transparent neon-book-pulse cursor-pointer active:scale-[0.98] transition-transform"
+              >
+                <Calendar className="w-4.5 h-4.5 shrink-0" />
+                <span>{m.bookWithDoctor(modal.doctor.name)}</span>
+                <ArrowRight className="w-4.5 h-4.5 rtl:rotate-180 shrink-0" />
+              </button>
             </div>
           </div>
         )}
@@ -1080,12 +1093,14 @@ function ClinicModalInner({
       )}
 
       {modal.type === 'doctor' && (
-        <ModalBookFooter
-          bookLabel={m.bookWithDoctor(modal.doctor.name)}
-          whatsappLabel={content.bookNowWhatsapp}
-          whatsappText={`${content.whatsappMessage} (${modal.doctor.name})`}
-          onBook={() => onBookService(allBookingChoices[0].value, modal.doctor.name)}
-        />
+        <div className="hidden sm:block shrink-0">
+          <ModalBookFooter
+            bookLabel={m.bookWithDoctor(modal.doctor.name)}
+            whatsappLabel={content.bookNowWhatsapp}
+            whatsappText={`${content.whatsappMessage} (${modal.doctor.name})`}
+            onBook={() => onBookService(allBookingChoices[0].value, modal.doctor.name)}
+          />
+        </div>
       )}
 
       {modal.type === 'about' && (
