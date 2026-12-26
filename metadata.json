@@ -1,0 +1,6 @@
+{
+  "name": "SmileAura Structural Blueprint",
+  "description": "Image-free desktop structural wireframe rebuilding the SmileAura Dental Clinic landing page layout with enlarged, high-legibility typography.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

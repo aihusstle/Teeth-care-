@@ -1,0 +1,899 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  Menu,
+  X,
+  ArrowRight,
+  ArrowLeft,
+  Play,
+  ShieldCheck,
+  Users,
+  Star,
+  Stethoscope,
+  ScanLine,
+  Sparkles,
+  ShieldPlus,
+  SmilePlus,
+  Baby,
+  Plus,
+  Minus,
+  MapPin,
+  Phone,
+  Mail,
+  Smile,
+  Facebook,
+  Instagram,
+  Linkedin,
+  Twitter,
+  Globe,
+  Link2,
+} from 'lucide-react';
+import type { ServiceItem } from '@/lib/clinic-data';
+import { CLINIC_IMAGES, getSpecialistImage } from '@/lib/clinic-images';
+import { LINKTREE_URL, type Lang, type SiteContent } from '@/lib/translations';
+import { MonogramPortrait } from './MonogramPortrait';
+import { ResultsShowcase } from './ResultsShowcase';
+import { PricingSlider } from './PricingSlider';
+import { GallerySection } from './GallerySection';
+import { MapActionButtons } from './MapActionButtons';
+import { InteractiveClinicMap } from './InteractiveClinicMap';
+import type { ModalState } from './ClinicModals';
+
+interface SmileAuraMobileTemplateProps {
+  lang: Lang;
+  content: SiteContent;
+  onToggleLang: () => void;
+  onOpenModal: (modal: ModalState) => void;
+  activeKey?: string | null;
+  onSelectKey?: (key: string) => void;
+}
+
+function MobileServiceIcon({ type }: { type: ServiceItem['icon'] }) {
+  const cls = 'w-11 h-11 text-[#0E253F]';
+  switch (type) {
+    case 'general':
+      return <Stethoscope className={cls} strokeWidth={1.55} />;
+    case 'orthodontics':
+      return <ScanLine className={cls} strokeWidth={1.55} />;
+    case 'whitening':
+      return <Sparkles className={cls} strokeWidth={1.55} />;
+    case 'implants':
+      return <ShieldPlus className={cls} strokeWidth={1.55} />;
+    case 'cosmetic':
+      return <SmilePlus className={cls} strokeWidth={1.55} />;
+    case 'pediatric':
+      return <Baby className={cls} strokeWidth={1.55} />;
+  }
+}
+
+function LinedKicker({ children }: { children: string }) {
+  return (
+    <div className="flex items-center justify-center gap-3 w-full">
+      <span className="h-[1px] w-7 bg-[#0E253F]/25 shrink-0" aria-hidden="true" />
+      <span className="text-[14px] font-bold tracking-[0.1em] text-[#0E253F] uppercase whitespace-nowrap">
+        {children}
+      </span>
+      <span className="h-[1px] w-7 bg-[#0E253F]/25 shrink-0" aria-hidden="true" />
+    </div>
+  );
+}
+
+export function SmileAuraMobileTemplate({
+  content,
+  onToggleLang,
+  onOpenModal,
+  activeKey = null,
+  onSelectKey,
+}: SmileAuraMobileTemplateProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [testimonialIdx, setTestimonialIdx] = useState(0);
+  const [openFaqId, setOpenFaqId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const activeTestimonial =
+    content.testimonials[testimonialIdx % content.testimonials.length];
+
+  const handlePrev = () => {
+    setTestimonialIdx(
+      (prev) => (prev - 1 + content.testimonials.length) % content.testimonials.length
+    );
+  };
+
+  const handleNext = () => {
+    setTestimonialIdx((prev) => (prev + 1) % content.testimonials.length);
+  };
+
+  return (
+    <div className="w-full min-h-screen bg-white text-[#0E253F] overflow-x-clip pb-24">
+      {/* ═══════════════════════════════════════════════════
+          CLEAN MOBILE HEADER (ALWAYS FIXED OVER HERO TOP)
+      ═══════════════════════════════════════════════════ */}
+      <header
+        className={`fixed top-0 inset-x-0 z-50 w-full transition-colors duration-200 ${
+          scrolled || menuOpen
+            ? 'bg-white/97 border-b border-[#DCE4EE] shadow-[0_2px_12px_rgba(14,37,63,0.06)]'
+            : 'bg-transparent border-b border-transparent'
+        }`}
+      >
+        <div className="flex items-center justify-between px-3 sm:px-4 h-[66px] gap-2">
+          <a href="#m-top" className="inline-flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <span
+              className="flex items-center justify-center w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl border-[1.7px] border-[#0E253F]/90 bg-white/60 backdrop-blur-[2px] text-[#0E253F]"
+              aria-hidden="true"
+            >
+              <Smile className="w-5 h-5 sm:w-5.5 sm:h-5.5" strokeWidth={1.75} />
+            </span>
+            <span className="flex flex-col leading-[1.08]">
+              <span className="font-serif text-[18px] sm:text-[20px] font-semibold text-[#0E253F] whitespace-nowrap">
+                {content.brandName}
+              </span>
+              <span className="text-[11.5px] sm:text-[13px] font-medium text-[#1E2E42] whitespace-nowrap">
+                {content.brandSub}
+              </span>
+            </span>
+          </a>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                onSelectKey?.('m-book-header');
+                onOpenModal({ type: 'book' });
+              }}
+              className={`inline-flex items-center justify-center px-3 py-1.5 rounded-full bg-[#0E253F] text-white text-[13px] font-semibold border border-transparent neon-book-pulse active:scale-[0.97] transition-transform whitespace-nowrap cursor-pointer ${
+                activeKey === 'm-book-header' ? 'neon-active' : ''
+              }`}
+            >
+              {content.switchLabel === 'EN' ? 'احجز' : 'Book'}
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleLang}
+              aria-label="Switch language"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[#0E253F]/18 bg-white/75 backdrop-blur-sm text-[#0E253F] text-[12.5px] font-semibold whitespace-nowrap cursor-pointer"
+            >
+              <Globe className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} />
+              <span>{content.switchLabel}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={menuOpen}
+              className="flex items-center justify-center w-9 h-9 rounded-xl text-[#0E253F] hover:bg-[#EEF3F9] transition-colors cursor-pointer"
+            >
+              {menuOpen ? (
+                <X className="w-5.5 h-5.5" strokeWidth={2} />
+              ) : (
+                <Menu className="w-5.5 h-5.5" strokeWidth={2} />
+              )}
+            </button>
+          </div>
+        </div>
+
+        <AnimatePresence initial={false}>
+          {menuOpen && (
+            <motion.nav
+              aria-label="Mobile navigation"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden border-t border-[#DCE4EE] bg-white"
+            >
+              <div className="flex flex-col px-4 py-4 space-y-1">
+                {content.footerNav.map((item) => (
+                  <a
+                    key={item.section}
+                    href={`#m-${item.section}`}
+                    onClick={() => {
+                      onSelectKey?.(`m-nav-${item.section}`);
+                      setMenuOpen(false);
+                    }}
+                    className={`py-3 px-3 rounded-xl border text-[18px] font-semibold text-[#0E253F] hover:bg-[#EEF3F9] transition-all ${
+                      activeKey === `m-nav-${item.section}`
+                        ? 'neon-active bg-[#F7FAFD]'
+                        : 'border-transparent'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectKey?.('m-book-menu');
+                    setMenuOpen(false);
+                    onOpenModal({ type: 'book' });
+                  }}
+                  className={`mt-3 w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-full bg-[#0E253F] text-white text-[17px] font-semibold border border-transparent neon-book-pulse cursor-pointer ${
+                    activeKey === 'm-book-menu' ? 'neon-active' : ''
+                  }`}
+                >
+                  {content.bookBtn}
+                  <ArrowRight className="w-5 h-5 rtl:rotate-180" />
+                </button>
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
+      </header>
+
+      <main id="m-top">
+        {/* ═══════════════════════════════════════════════════
+            MOBILE HERO: 100% MATCH TO ATTACHED MOCKUP
+        ═══════════════════════════════════════════════════ */}
+        <section className="relative w-full bg-white overflow-x-clip">
+          {/* Full-Bleed Upper Portrait — Exact Same Woman, Airy Headroom Above Hair */}
+          <div className="relative w-full bg-gradient-to-b from-white via-[#F4F7FB] to-[#EEF3F8] pt-[46px] overflow-hidden">
+            <div className="relative w-full h-[clamp(330px,95vw,440px)] overflow-hidden">
+              <Image
+                src={CLINIC_IMAGES.heroMobile}
+                alt={content.brandName}
+                fill
+                priority
+                quality={82}
+                sizes="100vw"
+                referrerPolicy="no-referrer"
+                className="object-cover object-[96%_0%] rtl:scale-x-[-1]"
+              />
+
+              {/* Seamless top feather dissolving photo edge into airy header mist */}
+              <div
+                className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#F4F7FB] via-[#F4F7FB]/55 to-transparent"
+                aria-hidden="true"
+              />
+
+              {/* Generous soft white fade blending chest/shoulders cleanly into white copy area */}
+              <div
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[138px] bg-gradient-to-t from-white via-white/94 via-[32%] to-transparent"
+                aria-hidden="true"
+              />
+            </div>
+
+            {/* Atmospheric top mist behind transparent mobile header */}
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-[82px] bg-gradient-to-b from-white/92 via-white/55 to-transparent"
+              aria-hidden="true"
+            />
+          </div>
+
+          {/* Hero Copy Zone nestled cleanly on the soft bottom fade into pure white */}
+          <div className="relative z-10 -mt-[70px] px-4 pb-5">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/88 backdrop-blur-md border border-[#DCE4EE] shadow-[0_2px_12px_rgba(14,37,63,0.07)] text-[#0E253F] text-[14px] font-semibold">
+              <span
+                className="w-2 h-2 rounded-full bg-[#2F4766] shrink-0"
+                aria-hidden="true"
+              />
+              {content.heroBadge}
+            </span>
+
+            <h1 className="mt-3 font-serif text-[clamp(39px,10.8vw,48px)] leading-[1.04] font-semibold text-[#0E253F] tracking-[-0.025em]">
+              <span className="block">{content.heroLinesDesktop[0]}</span>
+              <span className="block">{content.heroLinesDesktop[1]}</span>
+            </h1>
+
+            <p className="mt-3 text-[16.5px] leading-[1.48] font-normal text-[#2D4057] max-w-[38ch]">
+              {content.heroSub}
+            </p>
+
+            {/* STRICT SIDE-BY-SIDE SINGLE-ROW PILL BUTTONS (NEVER WRAPS!) */}
+            <div className="mt-5 flex flex-nowrap items-center gap-2.5 w-full">
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectKey?.('m-book-hero');
+                  onOpenModal({ type: 'book' });
+                }}
+                className={`flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 h-[50px] px-3.5 rounded-full bg-[#0E253F] text-white text-[clamp(13.5px,3.85vw,15.5px)] font-semibold border border-transparent neon-book-pulse active:scale-[0.98] transition-transform whitespace-nowrap cursor-pointer ${
+                  activeKey === 'm-book-hero' ? 'neon-active' : ''
+                }`}
+              >
+                <span className="truncate">{content.bookBtn}</span>
+                <ArrowRight className="w-4 h-4 shrink-0 rtl:rotate-180" strokeWidth={2.2} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectKey?.('m-hero-video');
+                  onOpenModal({ type: 'video' });
+                }}
+                className={`shrink-0 inline-flex items-center justify-center gap-1.5 h-[50px] px-4 rounded-full bg-white border-[1.5px] text-[#0E253F] text-[clamp(13.5px,3.85vw,15.5px)] font-semibold active:bg-[#F2F6FA] transition-all whitespace-nowrap cursor-pointer ${
+                  activeKey === 'm-hero-video'
+                    ? 'neon-active'
+                    : 'border-[#9EB2C8]'
+                }`}
+              >
+                <span className="flex items-center justify-center w-5.5 h-5.5 rounded-full border-[1.6px] border-[#0E253F] text-[#0E253F] shrink-0">
+                  <Play className="w-2.5 h-2.5 ml-0.5 fill-[#0E253F]" />
+                </span>
+                <span>{content.watchVideo}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 3-Column Horizontal Trust Stats Bar (Larger Crisp Icon beside Value/Label) */}
+          <div className="mx-4 border-t border-[#E4ECF4]" aria-hidden="true" />
+          <div className="grid grid-cols-3 border-b border-[#DCE4EE] bg-white divide-x rtl:divide-x-reverse divide-[#E2E8F0] px-1 py-4.5">
+            {content.stats.map((stat) => (
+              <div
+                key={stat.id}
+                className="flex items-center justify-center gap-1.5 sm:gap-2 px-1"
+              >
+                <span className="text-[#4F647E] shrink-0">
+                  {stat.id === 'experience' && (
+                    <ShieldCheck className="w-6 h-6" strokeWidth={1.65} />
+                  )}
+                  {stat.id === 'patients' && (
+                    <Users className="w-6 h-6" strokeWidth={1.65} />
+                  )}
+                  {stat.id === 'rating' && (
+                    <Star className="w-6 h-6" strokeWidth={1.65} />
+                  )}
+                </span>
+                <div className="flex flex-col text-start min-w-0 leading-tight">
+                  <span className="text-[17px] font-bold text-[#0E253F] tabular-nums">
+                    {stat.value}
+                  </span>
+                  <span className="mt-0.5 text-[12px] font-medium text-[#3F536B] leading-snug">
+                    {stat.label}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════
+            MOBILE SERVICES (EXACT 2×3 GRID)
+        ═══════════════════════════════════════════════════ */}
+        <section id="m-services" className="w-full bg-white px-4 py-12">
+          <div className="text-center mb-7">
+            <LinedKicker>{content.servicesKicker}</LinedKicker>
+            <h2 className="mt-2.5 font-serif text-[32px] font-semibold text-[#0E253F] leading-[1.16] text-balance">
+              {content.servicesHeading}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3.5 items-stretch">
+            {content.mobileServices.map((service) => (
+              <button
+                key={service.id}
+                type="button"
+                onClick={() => {
+                  onSelectKey?.(`m-service-${service.id}`);
+                  onOpenModal({ type: 'service', service });
+                }}
+                className={`flex flex-col items-center justify-center text-center rounded-2xl bg-[#EEF3F9] border px-3 py-6 min-h-[156px] active:bg-[#E2EAF4] transition-all cursor-pointer ${
+                  activeKey === `m-service-${service.id}`
+                    ? 'neon-active bg-white'
+                    : 'border-[#DCE4EE]/80'
+                }`}
+              >
+                <div className="mb-3">
+                  <MobileServiceIcon type={service.icon} />
+                </div>
+                <span className="text-[17px] font-semibold text-[#0E253F] leading-[1.3]">
+                  {service.lines.map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-7 flex justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                onSelectKey?.('m-explore-services');
+                onOpenModal({ type: 'service', service: content.mobileServices[0] });
+              }}
+              className={`inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#0E253F] text-white text-[16px] font-semibold border whitespace-nowrap cursor-pointer transition-all ${
+                activeKey === 'm-explore-services'
+                  ? 'neon-active'
+                  : 'border-transparent'
+              }`}
+            >
+              {content.exploreServices}
+              <ArrowRight className="w-5 h-5 rtl:rotate-180" />
+            </button>
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════
+            MOBILE ABOUT
+        ═══════════════════════════════════════════════════ */}
+        <section id="m-about" className="w-full bg-white px-4 py-10 border-t border-[#E8EEF5]">
+          <div className="text-center">
+            <LinedKicker>{content.aboutKicker}</LinedKicker>
+            <h2 className="mt-2.5 font-serif text-[32px] font-semibold text-[#0E253F] leading-[1.16]">
+              <span className="block">{content.aboutHeading[0]}</span>
+              <span className="block">{content.aboutHeading[1]}</span>
+            </h2>
+          </div>
+
+          <div className="relative mt-6 w-full aspect-[16/10] rounded-2xl overflow-hidden border border-[#DCE4EE] bg-[#EEF3F9]">
+            <Image
+              src={CLINIC_IMAGES.clinicInterior}
+              alt={content.aboutHeading.join(' ')}
+              fill
+              sizes="100vw"
+              referrerPolicy="no-referrer"
+              className="object-cover object-center"
+            />
+          </div>
+
+          <p className="mt-5 text-center text-[17px] font-medium leading-[1.58] text-[#1E2E42] px-1">
+            {content.aboutBody}
+          </p>
+
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                onSelectKey?.('m-about-learn');
+                onOpenModal({ type: 'about' });
+              }}
+              className={`inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#0E253F] text-white text-[16px] font-semibold border whitespace-nowrap cursor-pointer transition-all ${
+                activeKey === 'm-about-learn'
+                  ? 'neon-active'
+                  : 'border-transparent'
+              }`}
+            >
+              {content.learnMore}
+              <ArrowRight className="w-5 h-5 rtl:rotate-180" />
+            </button>
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════
+            MOBILE SPECIALISTS (EXACT 2×2 GRID — CLICKABLE)
+        ═══════════════════════════════════════════════════ */}
+        <section id="m-specialists" className="w-full bg-white px-4 py-10">
+          <div className="text-center mb-6">
+            <LinedKicker>{content.specialistsKicker}</LinedKicker>
+            <p className="mt-2 text-[17px] font-semibold text-[#0E253F]">
+              {content.specialistsSub}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3.5 items-stretch">
+            {content.specialists.map((doctor) => (
+              <button
+                key={doctor.id}
+                type="button"
+                onClick={() => {
+                  onSelectKey?.(`m-doctor-${doctor.id}`);
+                  onOpenModal({ type: 'doctor', doctor });
+                }}
+                className={`flex flex-col text-center rounded-2xl bg-[#EEF3F9] border hover:border-[#0E253F]/40 overflow-hidden cursor-pointer transition-all ${
+                  activeKey === `m-doctor-${doctor.id}`
+                    ? 'neon-active bg-white'
+                    : 'border-[#DCE4EE]/80'
+                }`}
+              >
+                <div className="relative w-full aspect-square border-b border-[#DCE4EE] bg-[#EEF3F9] overflow-hidden">
+                  <Image
+                    src={getSpecialistImage(doctor.id)}
+                    alt={doctor.name}
+                    fill
+                    quality={78}
+                    sizes="(max-width: 768px) 46vw, 240px"
+                    referrerPolicy="no-referrer"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <div className="w-full px-2.5 py-3.5 text-center">
+                  <h3 className="text-[16px] font-bold text-[#0E253F] leading-snug">
+                    {doctor.name}
+                  </h3>
+                  <p className="mt-0.5 text-[14px] font-medium text-[#1E2E42] leading-snug">
+                    {doctor.role}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════
+            MOBILE RESULTS (5 REAL SWIPEABLE CASES)
+        ═══════════════════════════════════════════════════ */}
+        <section id="m-results" className="w-full bg-[#F4F7FB] py-12 border-t border-[#E5ECF4]">
+          <div className="px-4 text-center mb-6">
+            <LinedKicker>{content.resultsKicker}</LinedKicker>
+            <h2 className="mt-2.5 font-serif text-[32px] font-semibold text-[#0E253F] leading-[1.15]">
+              {content.resultsHeading}
+            </h2>
+            <p className="mt-2.5 text-[17px] font-medium text-[#1E2E42] leading-[1.5]">
+              {content.resultsSub}
+            </p>
+          </div>
+
+          <div className="w-full border-y border-[#DCE4EE] bg-white">
+            <ResultsShowcase content={content} compact />
+          </div>
+
+          <div className="mt-7 px-4 flex justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                onSelectKey?.('m-results-btn');
+                onOpenModal({ type: 'results' });
+              }}
+              className={`inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#0E253F] text-white text-[16px] font-semibold border whitespace-nowrap cursor-pointer transition-all ${
+                activeKey === 'm-results-btn'
+                  ? 'neon-active'
+                  : 'border-transparent'
+              }`}
+            >
+              {content.viewResultsBtn}
+              <ArrowRight className="w-5 h-5 rtl:rotate-180" />
+            </button>
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════
+            MOBILE 5-CARD PRICING SLIDER
+        ═══════════════════════════════════════════════════ */}
+        <PricingSlider
+          id="m-pricing"
+          content={content}
+          compact
+          activeKey={activeKey}
+          onSelectKey={onSelectKey}
+          onSelectPlan={(plan) => onOpenModal({ type: 'pricing', plan })}
+          onBookPlan={(plan) =>
+            onOpenModal({
+              type: 'book',
+              defaultService: `${plan.serviceTitle} (${plan.price})`,
+            })
+          }
+        />
+
+        {/* ═══════════════════════════════════════════════════
+            MOBILE CLINIC GALLERY
+        ═══════════════════════════════════════════════════ */}
+        <GallerySection
+          id="m-gallery"
+          content={content}
+          compact
+          activeKey={activeKey}
+          onSelectKey={onSelectKey}
+          onOpenImage={(index) => onOpenModal({ type: 'gallery', index })}
+        />
+
+        {/* ═══════════════════════════════════════════════════
+            MOBILE TESTIMONIALS
+        ═══════════════════════════════════════════════════ */}
+        <section className="w-full bg-[#F4F7FB] px-4 py-12">
+          <div className="text-center mb-7">
+            <LinedKicker>{content.testimonialsKicker}</LinedKicker>
+            <p className="mt-2 text-[18px] font-semibold text-[#0E253F]">
+              {content.testimonialsSub}
+            </p>
+          </div>
+
+          <div className="relative flex items-center">
+            <button
+              type="button"
+              onClick={handlePrev}
+              aria-label="Previous testimonial"
+              className="absolute -left-2 z-10 flex items-center justify-center w-10 h-10 rounded-full bg-white border border-[#CBD5E1] shadow-sm text-[#0E253F] cursor-pointer"
+            >
+              <ArrowLeft className="w-5 h-5" strokeWidth={2} />
+            </button>
+
+            <div className="w-full mx-3 rounded-2xl border border-[#DCE4EE] bg-white px-5 py-6 shadow-[0_2px_10px_rgba(14,37,63,0.04)] min-h-[188px] flex items-center">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTestimonial.id}
+                  initial={{ opacity: 0, x: 10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -10 }}
+                  transition={{ duration: 0.18 }}
+                  className="w-full grid grid-cols-[34%_66%] items-center gap-3.5"
+                >
+                  <div className="flex justify-center">
+                    {activeTestimonial.id === 'sarah-m' ? (
+                      <div className="relative w-[88px] h-[88px] rounded-full overflow-hidden border-2 border-[#DCE4EE] bg-[#EEF3F9] shrink-0 shadow-sm">
+                        <Image
+                          src={CLINIC_IMAGES.patientSarah}
+                          alt={activeTestimonial.author}
+                          fill
+                          quality={78}
+                          sizes="100px"
+                          referrerPolicy="no-referrer"
+                          className="object-cover object-[74%_24%] scale-[1.55]"
+                        />
+                      </div>
+                    ) : (
+                      <MonogramPortrait
+                        name={activeTestimonial.author}
+                        variant="avatar"
+                        className="w-[88px] h-[88px] shrink-0"
+                      />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div
+                      className="flex items-center gap-1 mb-2"
+                      aria-label={`${activeTestimonial.rating} out of 5 stars`}
+                    >
+                      {Array.from({ length: activeTestimonial.rating }).map((_, idx) => (
+                        <Star
+                          key={idx}
+                          className="w-4.5 h-4.5 text-[#C8962E] fill-[#C8962E]"
+                        />
+                      ))}
+                    </div>
+                    <blockquote className="text-[15px] font-medium text-[#0E253F] leading-[1.48]">
+                      {activeTestimonial.quote}
+                    </blockquote>
+                    <p className="mt-2 text-[15px] font-bold text-[#0E253F]">
+                      {activeTestimonial.author}
+                    </p>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label="Next testimonial"
+              className="absolute -right-2 z-10 flex items-center justify-center w-10 h-10 rounded-full bg-white border border-[#CBD5E1] shadow-sm text-[#0E253F] cursor-pointer"
+            >
+              <ArrowRight className="w-5 h-5" strokeWidth={2} />
+            </button>
+          </div>
+
+          <div className="mt-5 flex items-center justify-center gap-2.5">
+            {content.testimonials.map((item, idx) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-label={`Show testimonial ${idx + 1}`}
+                onClick={() => setTestimonialIdx(idx)}
+                className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                  idx === testimonialIdx
+                    ? 'w-7 bg-[#0E253F]'
+                    : 'w-2.5 bg-[#0E253F]/25'
+                }`}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════
+            MOBILE FAQ
+        ═══════════════════════════════════════════════════ */}
+        <section id="m-faq" className="w-full bg-white px-4 py-12">
+          <div className="text-center mb-6">
+            <LinedKicker>{content.faqKicker}</LinedKicker>
+            <p className="mt-2 text-[17px] font-semibold text-[#0E253F]">
+              {content.faqSub}
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            {content.faqs.map((item) => {
+              const isOpen = openFaqId === item.id;
+              return (
+                <div
+                  key={item.id}
+                  className={`rounded-xl border bg-white overflow-hidden transition-all ${
+                    activeKey === `m-faq-${item.id}`
+                      ? 'neon-active'
+                      : 'border-[#CBD5E1]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectKey?.(`m-faq-${item.id}`);
+                      setOpenFaqId(isOpen ? null : item.id);
+                    }}
+                    aria-expanded={isOpen}
+                    className="w-full flex items-center justify-between gap-3 px-4 py-4 text-start text-[17px] font-semibold text-[#0E253F] cursor-pointer"
+                  >
+                    <span>{item.question}</span>
+                    <span className="shrink-0 text-[#0E253F]">
+                      {isOpen ? (
+                        <Minus className="w-5 h-5" strokeWidth={2.2} />
+                      ) : (
+                        <Plus className="w-5 h-5" strokeWidth={2.2} />
+                      )}
+                    </span>
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="overflow-hidden"
+                      >
+                        <p className="px-4 pb-4 pt-2 text-[16px] font-medium leading-[1.58] text-[#1E2E42] border-t border-[#E8EEF5]">
+                          {item.answer}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════
+            MOBILE ROUNDED NAVY CTA CARD
+        ═══════════════════════════════════════════════════ */}
+        <section className="w-full bg-white px-4 pt-2 pb-10">
+          <div className="rounded-3xl bg-[#0E253F] text-white px-6 py-9 text-center flex flex-col items-center">
+            <span
+              className="flex items-center justify-center w-14 h-14 rounded-2xl border-2 border-white/75 text-white mb-4"
+              aria-hidden="true"
+            >
+              <Smile className="w-8 h-8" strokeWidth={1.6} />
+            </span>
+            <h2 className="font-serif text-[27px] font-medium leading-[1.2] text-white text-balance">
+              {content.ctaHeading}
+            </h2>
+            <p className="mt-2.5 text-[17px] text-white/90">{content.ctaSub}</p>
+            <button
+              type="button"
+              onClick={() => {
+                onSelectKey?.('m-book-banner');
+                onOpenModal({ type: 'book' });
+              }}
+              className={`mt-6 inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-[#0E253F] text-[16px] font-bold border border-transparent neon-book-pulse-dark whitespace-nowrap cursor-pointer ${
+                activeKey === 'm-book-banner' ? 'neon-active-dark' : ''
+              }`}
+            >
+              {content.bookBtn}
+              <ArrowRight className="w-5 h-5 rtl:rotate-180" strokeWidth={2.2} />
+            </button>
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════════
+            MOBILE VISIT OUR CLINIC + MAP + GLASSY WHATSAPP BTN
+        ═══════════════════════════════════════════════════ */}
+        <section id="m-contact" className="w-full bg-white px-4 pb-10">
+          <div className="text-center mb-5">
+            <LinedKicker>{content.contactKicker}</LinedKicker>
+          </div>
+
+          <div className="space-y-4 mb-6">
+            <div className="flex items-center gap-3.5">
+              <MapPin className="w-6 h-6 text-[#0E253F] shrink-0" strokeWidth={1.9} />
+              <span className="text-[17px] font-semibold text-[#0E253F] leading-snug">
+                {content.address}
+              </span>
+            </div>
+            <a
+              href={`tel:${content.phone.replace(/\s+/g, '')}`}
+              dir="ltr"
+              className="flex items-center gap-3.5 text-[17px] font-semibold text-[#0E253F] tabular-nums w-fit"
+            >
+              <Phone className="w-6 h-6 text-[#0E253F] shrink-0" strokeWidth={1.9} />
+              {content.phone}
+            </a>
+            <a
+              href={`mailto:${content.email}`}
+              dir="ltr"
+              className="flex items-center gap-3.5 text-[17px] font-semibold text-[#0E253F] w-fit"
+            >
+              <Mail className="w-6 h-6 text-[#0E253F] shrink-0" strokeWidth={1.9} />
+              {content.email}
+            </a>
+          </div>
+
+          <InteractiveClinicMap
+            label={content.mapFrameLabel}
+            address={content.address}
+            compact
+          />
+
+          <MapActionButtons content={content} compact />
+        </section>
+      </main>
+
+      {/* ═══════════════════════════════════════════════════
+          MOBILE FULL-WIDTH DARK NAVY FOOTER + LINKS + LINKTREE
+      ═══════════════════════════════════════════════════ */}
+      <footer className="w-full bg-[#0E253F] text-white pt-9 pb-7 px-4 text-center">
+        <div className="flex flex-col items-center">
+          <span
+            className="flex items-center justify-center w-12 h-12 rounded-2xl border-2 border-white/80 text-white mb-2"
+            aria-hidden="true"
+          >
+            <Smile className="w-7 h-7" strokeWidth={1.6} />
+          </span>
+          <span className="font-serif text-[24px] font-semibold tracking-tight text-white">
+            {content.brandName}
+          </span>
+
+          {/* Full Mobile Footer Navigation Links */}
+          <nav
+            aria-label="Mobile footer navigation"
+            className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 max-w-xs"
+          >
+            {content.footerNav.map((link) => (
+              <a
+                key={link.section}
+                href={`#m-${link.section}`}
+                className="text-[16px] font-medium text-white/90 hover:text-white transition-colors whitespace-nowrap"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Social Links + Linktree */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-5">
+            <a
+              href="#m-contact"
+              aria-label="Facebook"
+              className="text-white/90 hover:text-white transition-colors"
+            >
+              <Facebook className="w-6 h-6" strokeWidth={1.8} />
+            </a>
+            <a
+              href="#m-contact"
+              aria-label="Instagram"
+              className="text-white/90 hover:text-white transition-colors"
+            >
+              <Instagram className="w-6 h-6" strokeWidth={1.8} />
+            </a>
+            <a
+              href="#m-contact"
+              aria-label="LinkedIn"
+              className="text-white/90 hover:text-white transition-colors"
+            >
+              <Linkedin className="w-6 h-6" strokeWidth={1.8} />
+            </a>
+            <a
+              href="#m-contact"
+              aria-label="Twitter"
+              className="text-white/90 hover:text-white transition-colors"
+            >
+              <Twitter className="w-6 h-6" strokeWidth={1.8} />
+            </a>
+            <a
+              href={LINKTREE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/15 border border-white/30 text-white text-[15px] font-semibold hover:bg-white/25 transition-colors whitespace-nowrap"
+            >
+              <Link2 className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+              <span>{content.linktreeLabel}</span>
+            </a>
+          </div>
+        </div>
+
+        <div className="mt-6 pt-5 border-t border-white/20 text-[15px] font-medium text-white/90">
+          {content.copyright}
+        </div>
+      </footer>
+    </div>
+  );
+}
