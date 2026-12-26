@@ -59,7 +59,6 @@ export function GallerySection({
   };
 
   const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!paused || e.pointerType === 'touch') return;
     const target = e.currentTarget;
     dragStateRef.current = {
       active: true,
@@ -72,10 +71,20 @@ export function GallerySection({
 
   const moveDrag = (e: React.PointerEvent<HTMLDivElement>) => {
     const st = dragStateRef.current;
-    if (!paused || !st.active || !st.target) return;
+    if (!st.active || !st.target) return;
     const dx = e.clientX - st.startX;
-    if (Math.abs(dx) > 6) st.moved = true;
-    st.target.scrollLeft = st.startScroll - dx;
+    if (Math.abs(dx) > 8) {
+      st.moved = true;
+      if (!paused) {
+        setPaused(true);
+        st.startX = e.clientX;
+        st.startScroll = st.target.scrollLeft;
+        return;
+      }
+    }
+    if (paused && e.pointerType !== 'touch' && st.moved) {
+      st.target.scrollLeft = st.startScroll - dx;
+    }
   };
 
   const endDrag = () => {
@@ -85,7 +94,7 @@ export function GallerySection({
     if (st.moved) {
       window.setTimeout(() => {
         dragStateRef.current.moved = false;
-      }, 40);
+      }, 60);
     }
   };
 
@@ -102,7 +111,7 @@ export function GallerySection({
     <section
       id={id}
       className={`relative w-full overflow-hidden bg-white text-[#0E253F] ${
-        compact ? 'py-11' : 'py-[clamp(52px,5vw,82px)]'
+        compact ? 'py-11 scroll-mt-[66px]' : 'py-[clamp(52px,5vw,82px)] scroll-mt-[84px]'
       }`}
     >
       {/* Centered Header on Crisp White Surface (Matches All Other Sections) */}
@@ -114,7 +123,7 @@ export function GallerySection({
         <LinedKicker align="center">{content.galleryKicker}</LinedKicker>
         <h2
           className={`mt-2.5 font-serif font-medium text-[#0E253F] leading-[1.14] ${
-            compact ? 'text-[30px] font-semibold' : 'text-[clamp(34px,3.4vw,52px)]'
+            compact ? 'text-[clamp(26px,7.5vw,32px)] font-semibold' : 'text-[clamp(34px,3.4vw,52px)]'
           }`}
         >
           {content.galleryHeading}
@@ -165,10 +174,11 @@ export function GallerySection({
             onPointerMove={moveDrag}
             onPointerUp={endDrag}
             onPointerLeave={endDrag}
+            onPointerCancel={endDrag}
             style={paused ? { scrollbarWidth: 'thin' } : undefined}
-            className={`gallery-row group/row ${
+            className={`gallery-row group/row select-none touch-pan-y cursor-grab active:cursor-grabbing ${
               paused
-                ? 'overflow-x-auto snap-x snap-mandatory cursor-grab active:cursor-grabbing px-4 sm:px-[4%]'
+                ? 'overflow-x-auto snap-x snap-mandatory px-4 sm:px-[4%]'
                 : 'overflow-hidden'
             }`}
           >
@@ -190,7 +200,7 @@ export function GallerySection({
                       : 'border-white/15'
                   } ${
                     compact
-                      ? 'w-[172px] rounded-xl active:scale-[0.98]'
+                      ? 'w-[clamp(185px,48vw,270px)] rounded-xl active:scale-[0.98]'
                       : 'w-[clamp(320px,26.5vw,400px)] rounded-2xl shadow-[0_12px_28px_rgba(0,0,0,0.28)] hover:scale-[1.04] hover:-translate-y-1 hover:border-[#9CC9FF]/80 hover:z-30'
                   }`}
                 >
@@ -201,7 +211,7 @@ export function GallerySection({
                     loading="lazy"
                     draggable={false}
                     quality={75}
-                    sizes={compact ? '172px' : '400px'}
+                    sizes={compact ? '270px' : '400px'}
                     referrerPolicy="no-referrer"
                     className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.05]"
                   />
@@ -216,7 +226,7 @@ export function GallerySection({
                   <div className="absolute inset-0 bg-gradient-to-t from-[#061425]/85 via-[#061425]/15 to-transparent" />
 
                   {!compact && (
-                    <span className="absolute top-3.5 right-3.5 flex items-center justify-center w-9 h-9 rounded-full bg-white/90 text-[#0A1E36] opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
+                    <span className="absolute top-3.5 end-3.5 flex items-center justify-center w-9 h-9 rounded-full bg-white/90 text-[#0A1E36] opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
                       <Expand className="w-4.5 h-4.5" strokeWidth={2.2} />
                     </span>
                   )}
@@ -224,18 +234,18 @@ export function GallerySection({
                   <div
                     dir={isAr ? 'rtl' : 'ltr'}
                     className={`absolute inset-x-2.5 text-start ${
-                      compact ? 'bottom-2' : 'bottom-4 inset-x-4'
+                      compact ? 'bottom-2.5' : 'bottom-4 inset-x-4'
                     }`}
                   >
                     <p
                       className={`font-serif font-semibold text-white leading-snug truncate ${
-                        compact ? 'text-[12.5px]' : 'text-[clamp(18px,1.4vw,21px)]'
+                        compact ? 'text-[13px] sm:text-[14.5px]' : 'text-[clamp(18px,1.4vw,21px)]'
                       }`}
                     >
                       {meta?.title}
                     </p>
                     {!compact && (
-                      <p className="mt-0.5 text-[14px] text-white/80 truncate">
+                      <p className="mt-0.5 text-[15px] font-medium text-white/95 truncate">
                         {meta?.caption}
                       </p>
                     )}
@@ -286,10 +296,11 @@ export function GallerySection({
             onPointerMove={moveDrag}
             onPointerUp={endDrag}
             onPointerLeave={endDrag}
+            onPointerCancel={endDrag}
             style={paused ? { scrollbarWidth: 'thin' } : undefined}
-            className={`gallery-row group/row ${
+            className={`gallery-row group/row select-none touch-pan-y cursor-grab active:cursor-grabbing ${
               paused
-                ? 'overflow-x-auto snap-x snap-mandatory cursor-grab active:cursor-grabbing px-4 sm:px-[4%]'
+                ? 'overflow-x-auto snap-x snap-mandatory px-4 sm:px-[4%]'
                 : 'overflow-hidden'
             }`}
           >
@@ -311,7 +322,7 @@ export function GallerySection({
                       : 'border-white/15'
                   } ${
                     compact
-                      ? 'w-[172px] rounded-xl active:scale-[0.98]'
+                      ? 'w-[clamp(185px,48vw,270px)] rounded-xl active:scale-[0.98]'
                       : 'w-[clamp(320px,26.5vw,400px)] rounded-2xl shadow-[0_12px_28px_rgba(0,0,0,0.28)] hover:scale-[1.04] hover:-translate-y-1 hover:border-[#9CC9FF]/80 hover:z-30'
                   }`}
                 >
@@ -322,7 +333,7 @@ export function GallerySection({
                     loading="lazy"
                     draggable={false}
                     quality={75}
-                    sizes={compact ? '172px' : '400px'}
+                    sizes={compact ? '270px' : '400px'}
                     referrerPolicy="no-referrer"
                     className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.05]"
                   />
@@ -337,7 +348,7 @@ export function GallerySection({
                   <div className="absolute inset-0 bg-gradient-to-t from-[#061425]/85 via-[#061425]/15 to-transparent" />
 
                   {!compact && (
-                    <span className="absolute top-3.5 right-3.5 flex items-center justify-center w-9 h-9 rounded-full bg-white/90 text-[#0A1E36] opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
+                    <span className="absolute top-3.5 end-3.5 flex items-center justify-center w-9 h-9 rounded-full bg-white/90 text-[#0A1E36] opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
                       <Expand className="w-4.5 h-4.5" strokeWidth={2.2} />
                     </span>
                   )}
@@ -345,18 +356,18 @@ export function GallerySection({
                   <div
                     dir={isAr ? 'rtl' : 'ltr'}
                     className={`absolute inset-x-2.5 text-start ${
-                      compact ? 'bottom-2' : 'bottom-4 inset-x-4'
+                      compact ? 'bottom-2.5' : 'bottom-4 inset-x-4'
                     }`}
                   >
                     <p
                       className={`font-serif font-semibold text-white leading-snug truncate ${
-                        compact ? 'text-[12.5px]' : 'text-[clamp(18px,1.4vw,21px)]'
+                        compact ? 'text-[13px] sm:text-[14.5px]' : 'text-[clamp(18px,1.4vw,21px)]'
                       }`}
                     >
                       {meta?.title}
                     </p>
                     {!compact && (
-                      <p className="mt-0.5 text-[14px] text-white/80 truncate">
+                      <p className="mt-0.5 text-[15px] font-medium text-white/95 truncate">
                         {meta?.caption}
                       </p>
                     )}
@@ -436,7 +447,7 @@ export function GallerySection({
         </div>
 
         {paused && (
-          <p className="mt-3 text-center text-[13.5px] font-medium text-[#3A4D63] px-4">
+          <p className="mt-3 text-center text-[15px] font-medium text-[#1E2E42] px-4">
             {isAr
               ? 'اسحب باليد أو استخدم الأسهم للتنقل بين الصور'
               : 'Swipe, drag, or use the arrows to browse all photos'}

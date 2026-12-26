@@ -13,19 +13,23 @@ export function LinedKicker({
 }: LinedKickerProps) {
   return (
     <div
-      className={`flex items-center gap-3.5 ${
+      className={`flex items-center gap-2.5 sm:gap-3.5 max-w-full ${
         align === 'center' ? 'justify-center' : 'justify-start'
       } ${className}`}
     >
       <span
-        className="h-[1.5px] w-7 sm:w-9 bg-[#0E253F]/30 shrink-0 rounded-full"
+        className="h-[1.5px] w-5 sm:w-9 bg-[#0E253F]/30 shrink-0 rounded-full"
         aria-hidden="true"
       />
-      <span className="text-[14px] sm:text-[clamp(15px,1.25vw,18.5px)] font-bold tracking-[0.12em] text-[#0E253F] uppercase whitespace-nowrap">
+      <span
+        className={`text-[13px] min-[380px]:text-[14px] sm:text-[clamp(15.5px,1.22vw,18.5px)] font-bold tracking-[0.12em] rtl:tracking-normal text-[#0E253F] uppercase rtl:normal-case leading-snug ${
+          align === 'center' ? 'text-center' : 'text-start'
+        }`}
+      >
         {children}
       </span>
       <span
-        className="h-[1.5px] w-7 sm:w-9 bg-[#0E253F]/30 shrink-0 rounded-full"
+        className="h-[1.5px] w-5 sm:w-9 bg-[#0E253F]/30 shrink-0 rounded-full"
         aria-hidden="true"
       />
     </div>

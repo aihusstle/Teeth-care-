@@ -24,7 +24,7 @@ export function InteractiveClinicMap({
   return (
     <div
       className={`relative w-full rounded-2xl border border-[#CBD5E1] bg-[#EEF3F9] overflow-hidden ${
-        compact ? 'h-[210px]' : 'h-[268px]'
+        compact ? 'h-[210px]' : 'h-[340px] lg:h-[380px]'
       }`}
     >
       {/* Subtle loading fallback surface shown until interactive map tiles finish */}
@@ -56,11 +56,13 @@ export function InteractiveClinicMap({
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => trackContactEvent('map')}
-        className="absolute bottom-2.5 start-2.5 z-20 inline-flex items-center gap-2 max-w-[calc(100%-20px)] px-3 py-1.5 rounded-full bg-white/95 border border-[#CBD5E1] shadow-md text-[#0E253F] text-[12.5px] font-semibold hover:bg-[#EEF3F9] transition-colors"
+        className={`absolute bottom-3 start-3 z-20 inline-flex items-center gap-2 max-w-[calc(100%-24px)] rounded-full bg-white/96 border border-[#CBD5E1] shadow-md text-[#0E253F] font-semibold hover:bg-[#EEF3F9] transition-colors ${
+          compact ? 'px-3 py-1.5 text-[12.5px]' : 'px-4 py-2 text-[14px]'
+        }`}
       >
-        <MapPin className="w-3.5 h-3.5 text-[#0E253F] shrink-0" strokeWidth={2.2} />
+        <MapPin className="w-4 h-4 text-[#0E253F] shrink-0" strokeWidth={2.2} />
         <span className="truncate">{address}</span>
-        <ExternalLink className="w-3 h-3 text-[#3A4D63] shrink-0" />
+        <ExternalLink className="w-3.5 h-3.5 text-[#1E2E42] shrink-0" />
       </a>
     </div>
   );

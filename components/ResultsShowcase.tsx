@@ -46,10 +46,22 @@ export function ResultsShowcase({
     if (swipeStartX.current === null) return;
     const dx = e.clientX - swipeStartX.current;
     swipeStartX.current = null;
-    if (Math.abs(dx) > 45) {
-      if (dx < 0) handleNext();
-      else handlePrev();
+    const isRtl =
+      typeof window !== 'undefined' &&
+      window.getComputedStyle(e.currentTarget).direction === 'rtl';
+    if (Math.abs(dx) > 40) {
+      if (dx < 0) {
+        if (isRtl) handlePrev();
+        else handleNext();
+      } else {
+        if (isRtl) handleNext();
+        else handlePrev();
+      }
     }
+  };
+
+  const onBarPointerCancel = () => {
+    swipeStartX.current = null;
   };
 
   return (
@@ -98,15 +110,17 @@ export function ResultsShowcase({
       <div
         onPointerDown={onBarPointerDown}
         onPointerUp={onBarPointerUp}
-        className={`flex items-center justify-between gap-3 bg-white border-t border-[#DCE4EE] select-none touch-pan-y ${
+        onPointerCancel={onBarPointerCancel}
+        onPointerLeave={onBarPointerCancel}
+        className={`flex items-center justify-between gap-3 bg-white border-t border-[#DCE4EE] select-none touch-pan-y cursor-grab active:cursor-grabbing ${
           compact ? 'px-4 py-3.5 flex-col items-center text-center' : 'px-5 py-3.5'
         }`}
       >
         <div className={compact ? 'text-center' : 'min-w-0'}>
-          <p className="font-serif text-[16.5px] sm:text-[18px] font-semibold text-[#0E253F] truncate">
+          <p className="font-serif text-[16.5px] sm:text-[18.5px] font-semibold text-[#0E253F] truncate">
             {activeCase.title}
           </p>
-          <p className="text-[13.5px] sm:text-[14.5px] text-[#3A4D63] mt-0.5 truncate">
+          <p className="text-[14px] sm:text-[15.5px] font-medium text-[#1E2E42] mt-0.5 truncate">
             {activeCase.treatment} · {activeCase.duration}
           </p>
         </div>

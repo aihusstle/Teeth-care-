@@ -33,7 +33,14 @@ export function PricingSlider({
   onSelectKey,
 }: PricingSliderProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{
+    active: boolean;
+    startX: number;
+    startScroll: number;
+    moved: boolean;
+  }>({ active: false, startX: 0, startScroll: 0, moved: false });
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
   const plans = content.pricingPlans;
 
   const scrollToCard = (index: number) => {
@@ -54,18 +61,25 @@ export function PricingSlider({
   const handleScroll = () => {
     const track = trackRef.current;
     if (!track) return;
+    const isRtl =
+      typeof window !== 'undefined' &&
+      window.getComputedStyle(track).direction === 'rtl';
     const children = Array.from(track.children) as HTMLElement[];
     const trackRect = track.getBoundingClientRect();
     const trackAnchor = compact
       ? trackRect.left + trackRect.width / 2
-      : trackRect.left;
+      : isRtl
+        ? trackRect.right
+        : trackRect.left;
     let closest = 0;
     let minDiff = Infinity;
     children.forEach((child, idx) => {
       const rect = child.getBoundingClientRect();
       const childAnchor = compact
         ? rect.left + rect.width / 2
-        : rect.left;
+        : isRtl
+          ? rect.right
+          : rect.left;
       const diff = Math.abs(childAnchor - trackAnchor);
       if (diff < minDiff) {
         minDiff = diff;
@@ -75,11 +89,51 @@ export function PricingSlider({
     setActiveIndex(closest);
   };
 
+  const handleTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
+    if ((e.target as HTMLElement).closest('button')) return;
+    const track = trackRef.current;
+    if (!track) return;
+    dragRef.current = {
+      active: true,
+      startX: e.clientX,
+      startScroll: track.scrollLeft,
+      moved: false,
+    };
+    setIsDragging(true);
+  };
+
+  const handleTrackPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const st = dragRef.current;
+    const track = trackRef.current;
+    if (!st.active || !track) return;
+    const dx = e.clientX - st.startX;
+    if (Math.abs(dx) > 6) st.moved = true;
+    if (st.moved) {
+      e.preventDefault();
+      track.scrollLeft = st.startScroll - dx;
+    }
+  };
+
+  const endTrackDrag = () => {
+    const st = dragRef.current;
+    if (!st.active) return;
+    st.active = false;
+    setIsDragging(false);
+    if (st.moved) {
+      window.setTimeout(() => {
+        dragRef.current.moved = false;
+      }, 60);
+    }
+  };
+
   return (
     <section
       id={id}
       className={`w-full bg-[#F6F9FC] border-y border-[#E5ECF4] ${
-        compact ? 'py-10' : 'py-[clamp(48px,4.8vw,74px)] px-[4%]'
+        compact
+          ? 'py-10 scroll-mt-[66px]'
+          : 'py-[clamp(48px,4.8vw,74px)] px-[4%] scroll-mt-[84px]'
       }`}
     >
       {/* Centered Header (Matches All Other Section Headings) */}
@@ -93,7 +147,7 @@ export function PricingSlider({
         </LinedKicker>
         <h2
           className={`mt-2 font-serif font-medium text-[#0E253F] leading-[1.15] ${
-            compact ? 'text-[30px] font-semibold' : 'text-[clamp(32px,3.2vw,48px)]'
+            compact ? 'text-[clamp(26px,7.5vw,32px)] font-semibold' : 'text-[clamp(32px,3.2vw,48px)]'
           }`}
         >
           {content.pricingHeading}
@@ -101,7 +155,7 @@ export function PricingSlider({
         <p
           className={`mt-2 text-[#1E2E42] mx-auto ${
             compact
-              ? 'text-[16px] font-medium max-w-sm'
+              ? 'text-[15.5px] font-medium max-w-sm'
               : 'text-[clamp(17px,1.35vw,20px)] max-w-2xl'
           }`}
         >
@@ -113,8 +167,19 @@ export function PricingSlider({
       <div
         ref={trackRef}
         onScroll={handleScroll}
-        className={`flex overflow-x-auto snap-x snap-mandatory scroll-smooth pt-3 pb-6 ${
-          compact ? 'gap-3.5 px-[calc(50%-min(32vw,119px))]' : 'gap-6 px-2'
+        onPointerDown={handleTrackPointerDown}
+        onPointerMove={handleTrackPointerMove}
+        onPointerUp={endTrackDrag}
+        onPointerLeave={endTrackDrag}
+        onPointerCancel={endTrackDrag}
+        className={`flex overflow-x-auto pt-3 pb-6 select-none ${
+          isDragging
+            ? 'cursor-grabbing'
+            : 'snap-x snap-mandatory scroll-smooth cursor-grab'
+        } ${
+          compact
+            ? 'gap-3.5 px-[calc(50%-min(39vw,150px))] sm:px-[calc(50%-min(39vw,160px))]'
+            : 'gap-6 px-2'
         }`}
         style={{ scrollbarWidth: 'thin' }}
       >
@@ -124,6 +189,7 @@ export function PricingSlider({
           <article
             key={plan.id}
             onClick={() => {
+              if (dragRef.current.moved) return;
               onSelectKey?.(`pricing-${plan.id}`);
               onSelectPlan(plan);
             }}
@@ -142,54 +208,55 @@ export function PricingSlider({
                 : 'border-[#DCE4EE] hover:border-[#0E253F]/40'
             } ${
               compact
-                ? 'snap-center rounded-2xl w-[64vw] max-w-[238px]'
+                ? 'snap-center rounded-2xl w-[78vw] max-w-[300px] sm:max-w-[320px]'
                 : 'snap-start rounded-3xl w-[calc((100%-3rem)/3)] min-w-[320px] max-w-[440px]'
             }`}
           >
             {/* Top Ultra-Cinematic Service Photo for Every Price Card */}
             <div
               className={`relative w-full overflow-hidden bg-[#EAF1F8] border-b border-[#DCE4EE] ${
-                compact ? 'h-[112px]' : 'aspect-[16/10]'
+                compact ? 'aspect-[16/10] max-h-[175px]' : 'aspect-[16/10]'
               }`}
             >
               <Image
                 src={getPricingImage(plan.id)}
                 alt={plan.serviceTitle}
                 fill
-                sizes={compact ? '238px' : '(max-width: 1280px) 34vw, 440px'}
+                draggable={false}
+                sizes={compact ? '320px' : '(max-width: 1280px) 34vw, 440px'}
                 referrerPolicy="no-referrer"
-                className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+                className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.05] pointer-events-none"
               />
               <div
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E253F]/18 via-transparent to-transparent"
                 aria-hidden="true"
               />
               {plan.badge && (
-                <span className={`absolute top-2.5 start-2.5 rounded-full bg-[#0E253F]/90 backdrop-blur-sm text-white font-bold tracking-wide whitespace-nowrap shadow-sm ${
-                  compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-0.5 text-[12.5px]'
+                <span className={`absolute top-2.5 start-2.5 rounded-full bg-[#0E253F]/90 backdrop-blur-sm text-white font-bold tracking-wide rtl:tracking-normal whitespace-nowrap shadow-sm ${
+                  compact ? 'px-2.5 py-0.5 text-[11.5px]' : 'px-3.5 py-1 text-[13.5px]'
                 }`}>
                   {plan.badge}
                 </span>
               )}
             </div>
 
-            {/* Card Content: Short & concise on mobile; full info inside modal when tapped */}
+            {/* Card Content: Concise on mobile; full info inside modal when tapped */}
             {compact ? (
-              <div className="flex flex-col p-3">
-                <h3 className="font-serif text-[16.5px] font-semibold text-[#0E253F] leading-snug truncate">
+              <div className="flex flex-col flex-1 p-4">
+                <h3 className="font-serif text-[18px] font-semibold text-[#0E253F] leading-snug line-clamp-2 min-h-[2.5rem]">
                   {plan.serviceTitle}
                 </h3>
 
-                <div className="mt-1.5 flex items-baseline gap-1">
-                  <span className="text-[22px] font-bold text-[#0E253F] tabular-nums leading-none">
+                <div className="mt-2 flex items-baseline flex-wrap gap-1.5">
+                  <span className="text-[24px] font-bold text-[#0E253F] tabular-nums leading-none">
                     {plan.price}
                   </span>
-                  <span className="text-[12.5px] font-medium text-[#3A4D63]">
+                  <span className="text-[13px] font-medium text-[#3A4D63]">
                     / {plan.unit}
                   </span>
                 </div>
 
-                <p className="mt-1.5 text-[12.5px] leading-[1.4] text-[#1E2E42] line-clamp-2">
+                <p className="mt-2 text-[13.5px] leading-[1.45] text-[#1E2E42] line-clamp-2 flex-1">
                   {plan.summary}
                 </p>
 
@@ -218,35 +285,35 @@ export function PricingSlider({
                   <span className="text-[36px] font-bold text-[#0E253F] tabular-nums leading-none">
                     {plan.price}
                   </span>
-                  <span className="text-[16px] font-medium text-[#3A4D63]">
+                  <span className="text-[16.5px] font-semibold text-[#1E2E42]">
                     / {plan.unit}
                   </span>
                 </div>
 
-                <p className="mt-3 text-[16.5px] leading-[1.52] text-[#1E2E42]">
+                <p className="mt-3 text-[17px] font-medium leading-[1.54] text-[#1E2E42]">
                   {plan.summary}
                 </p>
 
-                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] font-semibold text-[#0E253F]">
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[15.5px] font-semibold text-[#0E253F]">
                   <span className="inline-flex items-center gap-1.5">
                     <Clock className="w-4.5 h-4.5 shrink-0" />
                     {plan.duration}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-[#3A4D63]">
+                  <span className="inline-flex items-center gap-1.5 text-[#1E2E42]">
                     <ShieldCheck className="w-4.5 h-4.5 shrink-0" />
                     {plan.warranty}
                   </span>
                 </div>
 
                 <div className="mt-4 pt-4 border-t border-[#E8EEF5] flex-1">
-                  <p className="text-[14.5px] font-bold text-[#0E253F] mb-2.5">
+                  <p className="text-[15.5px] font-bold text-[#0E253F] mb-2.5">
                     {content.pricingIncludedLabel}
                   </p>
                   <ul className="space-y-2">
                     {plan.features.map((feat) => (
                       <li
                         key={feat}
-                        className="flex items-start gap-2.5 text-[15.5px] text-[#1E2E42] leading-snug"
+                        className="flex items-start gap-2.5 text-[16px] font-medium text-[#1E2E42] leading-snug"
                       >
                         <CheckCircle2 className="w-5 h-5 text-[#0E253F] shrink-0 mt-0.5" />
                         <span>{feat}</span>

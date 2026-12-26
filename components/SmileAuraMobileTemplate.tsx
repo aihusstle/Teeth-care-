@@ -71,17 +71,18 @@ function MobileServiceIcon({ type }: { type: ServiceItem['icon'] }) {
 
 function LinedKicker({ children }: { children: string }) {
   return (
-    <div className="flex items-center justify-center gap-3 w-full">
-      <span className="h-[1px] w-7 bg-[#0E253F]/25 shrink-0" aria-hidden="true" />
-      <span className="text-[14px] font-bold tracking-[0.1em] text-[#0E253F] uppercase whitespace-nowrap">
+    <div className="flex items-center justify-center gap-2.5 sm:gap-3 w-full max-w-full">
+      <span className="h-[1px] w-5 min-[380px]:w-7 bg-[#0E253F]/25 shrink-0" aria-hidden="true" />
+      <span className="text-[13px] min-[380px]:text-[14px] font-bold tracking-[0.1em] rtl:tracking-normal text-[#0E253F] uppercase rtl:normal-case text-center leading-snug">
         {children}
       </span>
-      <span className="h-[1px] w-7 bg-[#0E253F]/25 shrink-0" aria-hidden="true" />
+      <span className="h-[1px] w-5 min-[380px]:w-7 bg-[#0E253F]/25 shrink-0" aria-hidden="true" />
     </div>
   );
 }
 
 export function SmileAuraMobileTemplate({
+  lang,
   content,
   onToggleLang,
   onOpenModal,
@@ -91,7 +92,9 @@ export function SmileAuraMobileTemplate({
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [testimonialIdx, setTestimonialIdx] = useState(0);
+  const [testimonialDir, setTestimonialDir] = useState<1 | -1>(1);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
+  const isRtl = lang === 'ar';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -104,13 +107,33 @@ export function SmileAuraMobileTemplate({
     content.testimonials[testimonialIdx % content.testimonials.length];
 
   const handlePrev = () => {
+    setTestimonialDir(-1);
     setTestimonialIdx(
       (prev) => (prev - 1 + content.testimonials.length) % content.testimonials.length
     );
   };
 
   const handleNext = () => {
+    setTestimonialDir(1);
     setTestimonialIdx((prev) => (prev + 1) % content.testimonials.length);
+  };
+
+  const handleTestimonialDragEnd = (
+    _: MouseEvent | TouchEvent | PointerEvent,
+    info: { offset: { x: number }; velocity: { x: number } }
+  ) => {
+    const { x: offsetX } = info.offset;
+    const { x: velocityX } = info.velocity;
+    const swipedLeft = offsetX < -40 || velocityX < -300;
+    const swipedRight = offsetX > 40 || velocityX > 300;
+
+    if (swipedLeft) {
+      if (isRtl) handlePrev();
+      else handleNext();
+    } else if (swipedRight) {
+      if (isRtl) handleNext();
+      else handlePrev();
+    }
   };
 
   return (
@@ -125,32 +148,32 @@ export function SmileAuraMobileTemplate({
             : 'bg-transparent border-b border-transparent'
         }`}
       >
-        <div className="flex items-center justify-between px-3 sm:px-4 h-[66px] gap-2">
-          <a href="#m-top" className="inline-flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center justify-between px-2.5 min-[380px]:px-3.5 sm:px-4 h-[66px] gap-1.5 min-[380px]:gap-2">
+          <a href="#m-top" className="inline-flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
             <span
-              className="flex items-center justify-center w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl border-[1.7px] border-[#0E253F]/90 bg-white/60 backdrop-blur-[2px] text-[#0E253F]"
+              className="flex items-center justify-center w-8 h-8 min-[380px]:w-8.5 min-[380px]:h-8.5 sm:w-9 sm:h-9 rounded-xl border-[1.7px] border-[#0E253F]/90 bg-white/60 backdrop-blur-[2px] text-[#0E253F] shrink-0"
               aria-hidden="true"
             >
-              <Smile className="w-5 h-5 sm:w-5.5 sm:h-5.5" strokeWidth={1.75} />
+              <Smile className="w-4.5 h-4.5 min-[380px]:w-5 min-[380px]:h-5 sm:w-5.5 sm:h-5.5" strokeWidth={1.75} />
             </span>
-            <span className="flex flex-col leading-[1.08]">
-              <span className="font-serif text-[18px] sm:text-[20px] font-semibold text-[#0E253F] whitespace-nowrap">
+            <span className="flex flex-col leading-[1.08] min-w-0">
+              <span className="font-serif text-[16.5px] min-[380px]:text-[18px] sm:text-[20px] font-semibold text-[#0E253F] whitespace-nowrap">
                 {content.brandName}
               </span>
-              <span className="text-[11.5px] sm:text-[13px] font-medium text-[#1E2E42] whitespace-nowrap">
+              <span className="hidden min-[360px]:block text-[11px] sm:text-[13px] font-medium text-[#1E2E42] whitespace-nowrap">
                 {content.brandSub}
               </span>
             </span>
           </a>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 min-[380px]:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => {
                 onSelectKey?.('m-book-header');
                 onOpenModal({ type: 'book' });
               }}
-              className={`inline-flex items-center justify-center px-3 py-1.5 rounded-full bg-[#0E253F] text-white text-[13px] font-semibold border border-transparent neon-book-pulse active:scale-[0.97] transition-transform whitespace-nowrap cursor-pointer ${
+              className={`inline-flex items-center justify-center px-2.5 min-[380px]:px-3 py-1.5 rounded-full bg-[#0E253F] text-white text-[12px] min-[380px]:text-[13px] font-semibold border border-transparent neon-book-pulse active:scale-[0.97] transition-transform whitespace-nowrap cursor-pointer ${
                 activeKey === 'm-book-header' ? 'neon-active' : ''
               }`}
             >
@@ -161,7 +184,7 @@ export function SmileAuraMobileTemplate({
               type="button"
               onClick={onToggleLang}
               aria-label="Switch language"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[#0E253F]/18 bg-white/75 backdrop-blur-sm text-[#0E253F] text-[12.5px] font-semibold whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 min-[380px]:px-2.5 py-1.5 rounded-full border border-[#0E253F]/18 bg-white/75 backdrop-blur-sm text-[#0E253F] text-[11.5px] min-[380px]:text-[12.5px] font-semibold whitespace-nowrap cursor-pointer"
             >
               <Globe className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} />
               <span>{content.switchLabel}</span>
@@ -172,12 +195,12 @@ export function SmileAuraMobileTemplate({
               onClick={() => setMenuOpen((o) => !o)}
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={menuOpen}
-              className="flex items-center justify-center w-9 h-9 rounded-xl text-[#0E253F] hover:bg-[#EEF3F9] transition-colors cursor-pointer"
+              className="flex items-center justify-center w-8.5 h-8.5 min-[380px]:w-9 min-[380px]:h-9 rounded-xl text-[#0E253F] hover:bg-[#EEF3F9] transition-colors cursor-pointer shrink-0"
             >
               {menuOpen ? (
-                <X className="w-5.5 h-5.5" strokeWidth={2} />
+                <X className="w-5 h-5 min-[380px]:w-5.5 min-[380px]:h-5.5" strokeWidth={2} />
               ) : (
-                <Menu className="w-5.5 h-5.5" strokeWidth={2} />
+                <Menu className="w-5 h-5 min-[380px]:w-5.5 min-[380px]:h-5.5" strokeWidth={2} />
               )}
             </button>
           </div>
@@ -237,8 +260,8 @@ export function SmileAuraMobileTemplate({
         ═══════════════════════════════════════════════════ */}
         <section className="relative w-full bg-white overflow-x-clip">
           {/* Full-Bleed Upper Portrait — Exact Same Woman, Airy Headroom Above Hair */}
-          <div className="relative w-full bg-gradient-to-b from-white via-[#F4F7FB] to-[#EEF3F8] pt-[46px] overflow-hidden">
-            <div className="relative w-full h-[clamp(330px,95vw,440px)] overflow-hidden">
+          <div className="relative w-full bg-gradient-to-b from-white via-[#F4F7FB] to-[#EEF3F8] pt-[58px] overflow-hidden">
+            <div className="relative w-full min-w-full h-[clamp(300px,82vw,420px)] overflow-hidden">
               <Image
                 src={CLINIC_IMAGES.heroMobile}
                 alt={content.brandName}
@@ -289,19 +312,19 @@ export function SmileAuraMobileTemplate({
               {content.heroSub}
             </p>
 
-            {/* STRICT SIDE-BY-SIDE SINGLE-ROW PILL BUTTONS (NEVER WRAPS!) */}
-            <div className="mt-5 flex flex-nowrap items-center gap-2.5 w-full">
+            {/* Stacked vertically on mobile: Watch Video below Book Appointment to avoid crowding */}
+            <div className="mt-5 flex flex-col gap-2.5 w-full">
               <button
                 type="button"
                 onClick={() => {
                   onSelectKey?.('m-book-hero');
                   onOpenModal({ type: 'book' });
                 }}
-                className={`flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 h-[50px] px-3.5 rounded-full bg-[#0E253F] text-white text-[clamp(13.5px,3.85vw,15.5px)] font-semibold border border-transparent neon-book-pulse active:scale-[0.98] transition-transform whitespace-nowrap cursor-pointer ${
+                className={`w-full inline-flex items-center justify-center gap-2 h-[50px] px-5 rounded-full bg-[#0E253F] text-white text-[15.5px] font-semibold border border-transparent neon-book-pulse active:scale-[0.98] transition-transform whitespace-nowrap cursor-pointer ${
                   activeKey === 'm-book-hero' ? 'neon-active' : ''
                 }`}
               >
-                <span className="truncate">{content.bookBtn}</span>
+                <span>{content.bookBtn}</span>
                 <ArrowRight className="w-4 h-4 shrink-0 rtl:rotate-180" strokeWidth={2.2} />
               </button>
 
@@ -311,44 +334,44 @@ export function SmileAuraMobileTemplate({
                   onSelectKey?.('m-hero-video');
                   onOpenModal({ type: 'video' });
                 }}
-                className={`shrink-0 inline-flex items-center justify-center gap-1.5 h-[50px] px-4 rounded-full bg-white border-[1.5px] text-[#0E253F] text-[clamp(13.5px,3.85vw,15.5px)] font-semibold active:bg-[#F2F6FA] transition-all whitespace-nowrap cursor-pointer ${
+                className={`w-full inline-flex items-center justify-center gap-2 h-[50px] px-5 rounded-full bg-white border-[1.5px] text-[#0E253F] text-[15.5px] font-semibold active:bg-[#F2F6FA] transition-all whitespace-nowrap cursor-pointer ${
                   activeKey === 'm-hero-video'
                     ? 'neon-active'
                     : 'border-[#9EB2C8]'
                 }`}
               >
                 <span className="flex items-center justify-center w-5.5 h-5.5 rounded-full border-[1.6px] border-[#0E253F] text-[#0E253F] shrink-0">
-                  <Play className="w-2.5 h-2.5 ml-0.5 fill-[#0E253F]" />
+                  <Play className="w-2.5 h-2.5 ms-0.5 fill-[#0E253F]" />
                 </span>
                 <span>{content.watchVideo}</span>
               </button>
             </div>
           </div>
 
-          {/* 3-Column Horizontal Trust Stats Bar (Larger Crisp Icon beside Value/Label) */}
+          {/* 3-Column Horizontal Trust Stats Bar (Vertical on narrow phones, row on >= 430px) */}
           <div className="mx-4 border-t border-[#E4ECF4]" aria-hidden="true" />
           <div className="grid grid-cols-3 border-b border-[#DCE4EE] bg-white divide-x rtl:divide-x-reverse divide-[#E2E8F0] px-1 py-4.5">
             {content.stats.map((stat) => (
               <div
                 key={stat.id}
-                className="flex items-center justify-center gap-1.5 sm:gap-2 px-1"
+                className="flex flex-col min-[430px]:flex-row items-center justify-center gap-1 min-[430px]:gap-2 px-1.5 text-center min-[430px]:text-start"
               >
                 <span className="text-[#4F647E] shrink-0">
                   {stat.id === 'experience' && (
-                    <ShieldCheck className="w-6 h-6" strokeWidth={1.65} />
+                    <ShieldCheck className="w-5.5 h-5.5 min-[430px]:w-6 min-[430px]:h-6" strokeWidth={1.65} />
                   )}
                   {stat.id === 'patients' && (
-                    <Users className="w-6 h-6" strokeWidth={1.65} />
+                    <Users className="w-5.5 h-5.5 min-[430px]:w-6 min-[430px]:h-6" strokeWidth={1.65} />
                   )}
                   {stat.id === 'rating' && (
-                    <Star className="w-6 h-6" strokeWidth={1.65} />
+                    <Star className="w-5.5 h-5.5 min-[430px]:w-6 min-[430px]:h-6" strokeWidth={1.65} />
                   )}
                 </span>
-                <div className="flex flex-col text-start min-w-0 leading-tight">
-                  <span className="text-[17px] font-bold text-[#0E253F] tabular-nums">
+                <div className="flex flex-col min-w-0 leading-tight">
+                  <span className="text-[16px] min-[430px]:text-[17px] font-bold text-[#0E253F] tabular-nums">
                     {stat.value}
                   </span>
-                  <span className="mt-0.5 text-[12px] font-medium text-[#3F536B] leading-snug">
+                  <span className="mt-0.5 text-[11.5px] min-[430px]:text-[12px] font-medium text-[#3F536B] leading-snug">
                     {stat.label}
                   </span>
                 </div>
@@ -360,15 +383,15 @@ export function SmileAuraMobileTemplate({
         {/* ═══════════════════════════════════════════════════
             MOBILE SERVICES (EXACT 2×3 GRID)
         ═══════════════════════════════════════════════════ */}
-        <section id="m-services" className="w-full bg-white px-4 py-12">
+        <section id="m-services" className="w-full bg-white px-4 py-12 scroll-mt-[66px]">
           <div className="text-center mb-7">
             <LinedKicker>{content.servicesKicker}</LinedKicker>
-            <h2 className="mt-2.5 font-serif text-[32px] font-semibold text-[#0E253F] leading-[1.16] text-balance">
+            <h2 className="mt-2.5 font-serif text-[clamp(26px,7.5vw,32px)] font-semibold text-[#0E253F] leading-[1.16] text-balance">
               {content.servicesHeading}
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 items-stretch">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5 items-stretch">
             {content.mobileServices.map((service) => (
               <button
                 key={service.id}
@@ -428,10 +451,10 @@ export function SmileAuraMobileTemplate({
         {/* ═══════════════════════════════════════════════════
             MOBILE ABOUT
         ═══════════════════════════════════════════════════ */}
-        <section id="m-about" className="w-full bg-white px-4 py-10 border-t border-[#E8EEF5]">
+        <section id="m-about" className="w-full bg-white px-4 py-10 border-t border-[#E8EEF5] scroll-mt-[66px]">
           <div className="text-center">
             <LinedKicker>{content.aboutKicker}</LinedKicker>
-            <h2 className="mt-2.5 font-serif text-[32px] font-semibold text-[#0E253F] leading-[1.16]">
+            <h2 className="mt-2.5 font-serif text-[clamp(26px,7.5vw,32px)] font-semibold text-[#0E253F] leading-[1.16]">
               <span className="block">{content.aboutHeading[0]}</span>
               <span className="block">{content.aboutHeading[1]}</span>
             </h2>
@@ -474,7 +497,7 @@ export function SmileAuraMobileTemplate({
         {/* ═══════════════════════════════════════════════════
             MOBILE SPECIALISTS (EXACT 2×2 GRID — CLICKABLE)
         ═══════════════════════════════════════════════════ */}
-        <section id="m-specialists" className="w-full bg-white px-4 py-10">
+        <section id="m-specialists" className="w-full bg-white px-4 py-10 scroll-mt-[66px]">
           <div className="text-center mb-6">
             <LinedKicker>{content.specialistsKicker}</LinedKicker>
             <p className="mt-2 text-[17px] font-semibold text-[#0E253F]">
@@ -482,7 +505,7 @@ export function SmileAuraMobileTemplate({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 items-stretch">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 items-stretch max-w-[600px] mx-auto">
             {content.specialists.map((doctor) => (
               <button
                 key={doctor.id}
@@ -535,10 +558,10 @@ export function SmileAuraMobileTemplate({
         {/* ═══════════════════════════════════════════════════
             MOBILE RESULTS (5 REAL SWIPEABLE CASES)
         ═══════════════════════════════════════════════════ */}
-        <section id="m-results" className="w-full bg-[#F4F7FB] py-12 border-t border-[#E5ECF4]">
+        <section id="m-results" className="w-full bg-[#F4F7FB] py-12 border-t border-[#E5ECF4] scroll-mt-[66px]">
           <div className="px-4 text-center mb-6">
             <LinedKicker>{content.resultsKicker}</LinedKicker>
-            <h2 className="mt-2.5 font-serif text-[32px] font-semibold text-[#0E253F] leading-[1.15]">
+            <h2 className="mt-2.5 font-serif text-[clamp(26px,7.5vw,32px)] font-semibold text-[#0E253F] leading-[1.15]">
               {content.resultsHeading}
             </h2>
             <p className="mt-2.5 text-[17px] font-medium text-[#1E2E42] leading-[1.5]">
@@ -610,29 +633,47 @@ export function SmileAuraMobileTemplate({
             </p>
           </div>
 
-          <div className="relative flex items-center">
+          <div className="grid grid-cols-[36px_minmax(0,1fr)_36px] items-center gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={handlePrev}
               aria-label="Previous testimonial"
-              className="absolute -left-2 z-10 flex items-center justify-center w-10 h-10 rounded-full bg-white border border-[#CBD5E1] shadow-sm text-[#0E253F] cursor-pointer"
+              className="flex items-center justify-center w-9 h-9 rounded-full bg-white border border-[#CBD5E1] shadow-sm text-[#0E253F] hover:bg-[#EEF3F9] transition-colors cursor-pointer shrink-0"
             >
-              <ArrowLeft className="w-5 h-5" strokeWidth={2} />
+              <ArrowLeft className="w-4.5 h-4.5 rtl:rotate-180" strokeWidth={2} />
             </button>
 
-            <div className="w-full mx-3 rounded-xl border border-[#DCE4EE] bg-white px-3.5 py-4 shadow-[0_2px_10px_rgba(14,37,63,0.04)] min-h-[138px] flex items-center">
-              <AnimatePresence mode="wait">
+            <div className="w-full min-w-0 rounded-xl border border-[#DCE4EE] bg-white px-3.5 py-4 shadow-[0_2px_10px_rgba(14,37,63,0.04)] min-h-[144px] flex items-center overflow-hidden touch-pan-y select-none cursor-grab active:cursor-grabbing">
+              <AnimatePresence mode="wait" custom={{ dir: testimonialDir, isRtl }}>
                 <motion.div
                   key={activeTestimonial.id}
-                  initial={{ opacity: 0, x: 10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -10 }}
-                  transition={{ duration: 0.18 }}
-                  className="w-full grid grid-cols-[28%_72%] items-center gap-3"
+                  custom={{ dir: testimonialDir, isRtl }}
+                  variants={{
+                    enter: (c: { dir: 1 | -1; isRtl: boolean }) => ({
+                      opacity: 0,
+                      x: c.dir * (c.isRtl ? -26 : 26),
+                    }),
+                    center: { opacity: 1, x: 0 },
+                    exit: (c: { dir: 1 | -1; isRtl: boolean }) => ({
+                      opacity: 0,
+                      x: c.dir * (c.isRtl ? 26 : -26),
+                    }),
+                  }}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
+                  drag="x"
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.22}
+                  dragMomentum={false}
+                  dragDirectionLock
+                  onDragEnd={handleTestimonialDragEnd}
+                  className="w-full grid grid-cols-1 min-[390px]:grid-cols-[auto_minmax(0,1fr)] items-center gap-3 text-center min-[390px]:text-start touch-pan-y"
                 >
                   <div className="flex justify-center">
                     {activeTestimonial.id === 'sarah-m' ? (
-                      <div className="relative w-[64px] h-[64px] rounded-full overflow-hidden border-2 border-[#DCE4EE] bg-[#EEF3F9] shrink-0 shadow-sm">
+                      <div className="relative w-[56px] h-[56px] sm:w-[64px] sm:h-[64px] rounded-full overflow-hidden border-2 border-[#DCE4EE] bg-[#EEF3F9] shrink-0 shadow-sm">
                         <Image
                           src={CLINIC_IMAGES.patientSarah}
                           alt={activeTestimonial.author}
@@ -640,20 +681,21 @@ export function SmileAuraMobileTemplate({
                           quality={78}
                           sizes="80px"
                           referrerPolicy="no-referrer"
-                          className="object-cover object-[74%_24%] scale-[1.55]"
+                          draggable={false}
+                          className="object-cover object-[74%_24%] scale-[1.55] pointer-events-none"
                         />
                       </div>
                     ) : (
                       <MonogramPortrait
                         name={activeTestimonial.author}
                         variant="avatar"
-                        className="w-[64px] h-[64px] shrink-0"
+                        className="w-[56px] h-[56px] sm:w-[64px] sm:h-[64px] shrink-0"
                       />
                     )}
                   </div>
                   <div className="min-w-0">
                     <div
-                      className="flex items-center gap-0.5 mb-1.5"
+                      className="flex items-center justify-center min-[390px]:justify-start gap-0.5 mb-1.5"
                       aria-label={`${activeTestimonial.rating} out of 5 stars`}
                     >
                       {Array.from({ length: activeTestimonial.rating }).map((_, idx) => (
@@ -663,7 +705,7 @@ export function SmileAuraMobileTemplate({
                         />
                       ))}
                     </div>
-                    <blockquote className="text-[13.5px] font-medium text-[#0E253F] leading-[1.45]">
+                    <blockquote className="text-[13.5px] sm:text-[14.5px] font-medium text-[#0E253F] leading-[1.45]">
                       {activeTestimonial.quote}
                     </blockquote>
                     <p className="mt-1.5 text-[13.5px] font-bold text-[#0E253F]">
@@ -678,9 +720,9 @@ export function SmileAuraMobileTemplate({
               type="button"
               onClick={handleNext}
               aria-label="Next testimonial"
-              className="absolute -right-2 z-10 flex items-center justify-center w-10 h-10 rounded-full bg-white border border-[#CBD5E1] shadow-sm text-[#0E253F] cursor-pointer"
+              className="flex items-center justify-center w-9 h-9 rounded-full bg-white border border-[#CBD5E1] shadow-sm text-[#0E253F] hover:bg-[#EEF3F9] transition-colors cursor-pointer shrink-0"
             >
-              <ArrowRight className="w-5 h-5" strokeWidth={2} />
+              <ArrowRight className="w-4.5 h-4.5 rtl:rotate-180" strokeWidth={2} />
             </button>
           </div>
 
@@ -690,7 +732,10 @@ export function SmileAuraMobileTemplate({
                 key={item.id}
                 type="button"
                 aria-label={`Show testimonial ${idx + 1}`}
-                onClick={() => setTestimonialIdx(idx)}
+                onClick={() => {
+                  setTestimonialDir(idx >= testimonialIdx ? 1 : -1);
+                  setTestimonialIdx(idx);
+                }}
                 className={`h-2.5 rounded-full transition-all cursor-pointer ${
                   idx === testimonialIdx
                     ? 'w-7 bg-[#0E253F]'
@@ -704,7 +749,7 @@ export function SmileAuraMobileTemplate({
         {/* ═══════════════════════════════════════════════════
             MOBILE FAQ
         ═══════════════════════════════════════════════════ */}
-        <section id="m-faq" className="w-full bg-white px-4 py-12">
+        <section id="m-faq" className="w-full bg-white px-4 py-12 scroll-mt-[66px]">
           <div className="text-center mb-6">
             <LinedKicker>{content.faqKicker}</LinedKicker>
             <p className="mt-2 text-[17px] font-semibold text-[#0E253F]">
@@ -797,7 +842,7 @@ export function SmileAuraMobileTemplate({
         {/* ═══════════════════════════════════════════════════
             MOBILE VISIT OUR CLINIC + MAP + GLASSY WHATSAPP BTN
         ═══════════════════════════════════════════════════ */}
-        <section id="m-contact" className="w-full bg-white px-4 pb-10">
+        <section id="m-contact" className="w-full bg-white px-4 pb-10 scroll-mt-[66px]">
           <div className="text-center mb-5">
             <LinedKicker>{content.contactKicker}</LinedKicker>
           </div>
@@ -805,14 +850,14 @@ export function SmileAuraMobileTemplate({
           <div className="space-y-4 mb-6">
             <div className="flex items-center gap-3.5">
               <MapPin className="w-6 h-6 text-[#0E253F] shrink-0" strokeWidth={1.9} />
-              <span className="text-[17px] font-semibold text-[#0E253F] leading-snug">
+              <span className="text-[16px] sm:text-[17px] font-semibold text-[#0E253F] leading-snug break-words min-w-0">
                 {content.address}
               </span>
             </div>
             <a
               href={`tel:${content.phone.replace(/\s+/g, '')}`}
               dir="ltr"
-              className="flex items-center gap-3.5 text-[17px] font-semibold text-[#0E253F] tabular-nums w-fit"
+              className="flex items-center gap-3.5 text-[16px] sm:text-[17px] font-semibold text-[#0E253F] tabular-nums w-fit"
             >
               <Phone className="w-6 h-6 text-[#0E253F] shrink-0" strokeWidth={1.9} />
               {content.phone}
@@ -820,7 +865,7 @@ export function SmileAuraMobileTemplate({
             <a
               href={`mailto:${content.email}`}
               dir="ltr"
-              className="flex items-center gap-3.5 text-[17px] font-semibold text-[#0E253F] w-fit"
+              className="flex items-center gap-3.5 text-[16px] sm:text-[17px] font-semibold text-[#0E253F] w-fit max-w-full break-all"
             >
               <Mail className="w-6 h-6 text-[#0E253F] shrink-0" strokeWidth={1.9} />
               {content.email}

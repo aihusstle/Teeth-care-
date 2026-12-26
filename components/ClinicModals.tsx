@@ -113,7 +113,7 @@ export function ClinicModals({
               exit={{ opacity: 0, scale: 0.97, y: 8 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-2xl rounded-3xl bg-white border border-[#DCE4EE] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
+              className="relative w-full max-w-2xl rounded-3xl bg-white border border-[#DCE4EE] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col"
             >
               <ClinicModalInner
                 key={modalKey}
@@ -144,6 +144,36 @@ function GalleryLightbox({
   const media = GALLERY_MEDIA[safeIdx];
   const meta = content.galleryItems[safeIdx];
   const isAr = content.switchLabel === 'EN';
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setIdx((prev) => (isAr ? prev + 1 : prev - 1));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setIdx((prev) => (isAr ? prev - 1 : prev + 1));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isAr]);
+
+  const handleLightboxDragEnd = (
+    _: MouseEvent | TouchEvent | PointerEvent,
+    info: { offset: { x: number }; velocity: { x: number } }
+  ) => {
+    const { x: offsetX } = info.offset;
+    const { x: velocityX } = info.velocity;
+    const swipedLeft = offsetX < -45 || velocityX < -300;
+    const swipedRight = offsetX > 45 || velocityX > 300;
+
+    if (swipedLeft) {
+      setIdx((prev) => (isAr ? prev - 1 : prev + 1));
+    } else if (swipedRight) {
+      setIdx((prev) => (isAr ? prev + 1 : prev - 1));
+    }
+  };
 
   return (
     <motion.div
@@ -179,15 +209,24 @@ function GalleryLightbox({
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-4xl cursor-default"
       >
-        <div className="relative w-full aspect-[4/3] max-h-[72vh] rounded-2xl overflow-hidden bg-[#0A1E36] shadow-2xl border border-white/15">
+        <motion.div
+          drag="x"
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.22}
+          dragMomentum={false}
+          dragDirectionLock
+          onDragEnd={handleLightboxDragEnd}
+          className="relative w-full aspect-[4/3] max-h-[70dvh] rounded-2xl overflow-hidden bg-[#0A1E36] shadow-2xl border border-white/15 select-none touch-pan-y cursor-grab active:cursor-grabbing"
+        >
           <Image
             src={media.src}
             alt={meta?.title || 'Clinic photo'}
             fill
             quality={82}
+            draggable={false}
             sizes="(max-width: 768px) 94vw, 960px"
             referrerPolicy="no-referrer"
-            className="object-cover object-center"
+            className="object-cover object-center pointer-events-none"
           />
 
           <button
@@ -207,7 +246,7 @@ function GalleryLightbox({
           >
             <ChevronRight className="w-5 h-5" strokeWidth={2.2} />
           </button>
-        </div>
+        </motion.div>
 
         <div className="mt-4 flex items-center justify-between gap-4 px-1 text-white">
           <div className="min-w-0">
@@ -753,7 +792,7 @@ function ClinicModalInner({
                   <label className="block text-[15.5px] font-semibold text-[#0E253F] mb-2">
                     {m.preferredTime}
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                     {m.timeSlots.map((slot) => {
                       const active = timeSlot === slot;
                       return (
@@ -761,7 +800,7 @@ function ClinicModalInner({
                           key={slot}
                           type="button"
                           onClick={() => setTimeSlot(slot)}
-                          className={`px-3.5 py-2.5 rounded-xl border text-[14px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                          className={`px-3 py-2.5 rounded-xl border text-[13.5px] lg:text-[14px] font-semibold leading-snug text-center transition-all cursor-pointer ${
                             active
                               ? 'bg-[#0E253F] border-[#0E253F] text-white neon-active'
                               : 'bg-[#F8FAFD] border-[#CBD5E1] text-[#0E253F] hover:bg-[#EEF3F9]'
@@ -846,7 +885,7 @@ function ClinicModalInner({
                 {isPlaying ? (
                   <Pause className="w-9 h-9" />
                 ) : (
-                  <Play className="w-9 h-9 ml-1 fill-[#0E253F]" />
+                  <Play className="w-9 h-9 ms-1 fill-[#0E253F]" />
                 )}
               </button>
               <p className="relative z-10 mt-4 text-[20px] font-semibold text-white drop-shadow">
@@ -905,7 +944,7 @@ function ClinicModalInner({
             <p className="text-[18px] text-[#1E2E42] leading-relaxed">
               {modal.service.summary}
             </p>
-            <div className="flex items-center gap-3 rounded-xl bg-[#EEF3F9] border border-[#DCE4EE] px-5 py-3.5 text-[17px] text-[#0E253F]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl bg-[#EEF3F9] border border-[#DCE4EE] px-4 sm:px-5 py-3.5 text-[15.5px] sm:text-[17px] text-[#0E253F]">
               <Calendar className="w-5 h-5 shrink-0" />
               <span className="font-semibold">{m.typicalDuration}</span>
               <span className="tabular-nums">{modal.service.duration}</span>
@@ -958,12 +997,12 @@ function ClinicModalInner({
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="flex items-center gap-2.5 rounded-xl bg-[#EEF3F9] border border-[#DCE4EE] px-4 py-3 text-[16px] text-[#0E253F]">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl bg-[#EEF3F9] border border-[#DCE4EE] px-4 py-3 text-[15px] sm:text-[16px] text-[#0E253F]">
                 <Clock className="w-5 h-5 shrink-0" />
                 <span className="font-semibold">{m.typicalDuration}</span>
                 <span>{modal.plan.duration}</span>
               </div>
-              <div className="flex items-center gap-2.5 rounded-xl bg-[#EEF3F9] border border-[#DCE4EE] px-4 py-3 text-[16px] text-[#0E253F]">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl bg-[#EEF3F9] border border-[#DCE4EE] px-4 py-3 text-[15px] sm:text-[16px] text-[#0E253F]">
                 <ShieldCheck className="w-5 h-5 shrink-0" />
                 <span className="font-semibold">{m.warrantyLabel}</span>
                 <span>{modal.plan.warranty}</span>
@@ -1050,19 +1089,6 @@ function ClinicModalInner({
                 </p>
               </div>
             </div>
-
-            {/* Mobile-only glowing booking CTA after reading all doctor details (no WhatsApp) */}
-            <div className="sm:hidden pt-2 pb-1">
-              <button
-                type="button"
-                onClick={() => onBookService(allBookingChoices[0].value, modal.doctor.name)}
-                className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#0E253F] text-white text-[15.5px] font-semibold border border-transparent neon-book-pulse cursor-pointer active:scale-[0.98] transition-transform"
-              >
-                <Calendar className="w-4.5 h-4.5 shrink-0" />
-                <span>{m.bookWithDoctor(modal.doctor.name)}</span>
-                <ArrowRight className="w-4.5 h-4.5 rtl:rotate-180 shrink-0" />
-              </button>
-            </div>
           </div>
         )}
 
@@ -1093,14 +1119,12 @@ function ClinicModalInner({
       )}
 
       {modal.type === 'doctor' && (
-        <div className="hidden sm:block shrink-0">
-          <ModalBookFooter
-            bookLabel={m.bookWithDoctor(modal.doctor.name)}
-            whatsappLabel={content.bookNowWhatsapp}
-            whatsappText={`${content.whatsappMessage} (${modal.doctor.name})`}
-            onBook={() => onBookService(allBookingChoices[0].value, modal.doctor.name)}
-          />
-        </div>
+        <ModalBookFooter
+          bookLabel={m.bookWithDoctor(modal.doctor.name)}
+          whatsappLabel={content.bookNowWhatsapp}
+          whatsappText={`${content.whatsappMessage} (${modal.doctor.name})`}
+          onBook={() => onBookService(allBookingChoices[0].value, modal.doctor.name)}
+        />
       )}
 
       {modal.type === 'about' && (

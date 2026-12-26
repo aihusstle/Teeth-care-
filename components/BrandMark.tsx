@@ -38,11 +38,11 @@ export function BrandMark({
           {name}
         </span>
         <span
-          className={`font-sans font-normal tracking-wide whitespace-nowrap ${
+          className={`font-sans font-medium tracking-wide whitespace-nowrap ${
             compact
-              ? 'text-[clamp(13px,1.05vw,16px)]'
-              : 'text-[clamp(14px,1.15vw,17px)]'
-          } ${inverted ? 'text-white/85' : 'text-[#1E2E42]'}`}
+              ? 'text-[clamp(13.5px,1.05vw,16px)]'
+              : 'text-[clamp(14.5px,1.15vw,17px)]'
+          } ${inverted ? 'text-white/90' : 'text-[#1E2E42]'}`}
         >
           {subtitle}
         </span>
