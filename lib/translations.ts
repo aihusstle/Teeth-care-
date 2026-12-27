@@ -172,7 +172,7 @@ export interface SiteContent {
   }[];
 }
 
-export const WHATSAPP_NUMBER = '97141234567';
+export const WHATSAPP_NUMBER = '213674361675';
 export const GOOGLE_MAPS_URL =
   'https://www.google.com/maps/search/?api=1&query=123+Wellness+Street,+Dubai,+UAE';
 export const LINKTREE_URL = 'https://linktr.ee/smileauraclinic';
@@ -607,7 +607,7 @@ export const SITE_CONTENT: Record<Lang, SiteContent> = {
     contactKicker: 'Visit Our Clinic',
     contactSub: 'Book your visit or get in touch.',
     address: '123 Wellness Street, Dubai, UAE',
-    phone: '+971 4 123 4567',
+    phone: '+213 674 361 675',
     email: 'hello@smileaura.ae',
     hours: 'Mon – Sat · 9:00 AM – 8:00 PM',
     mapFrameLabel: '123 Wellness St, Dubai',
@@ -1001,7 +1001,7 @@ export const SITE_CONTENT: Record<Lang, SiteContent> = {
     contactKicker: 'زوروا عيادتنا',
     contactSub: 'احجز زيارتك أو تواصل معنا مباشرة.',
     address: '123 شارع ويلنس، دبي، الإمارات',
-    phone: '+971 4 123 4567',
+    phone: '+213 674 361 675',
     email: 'hello@smileaura.ae',
     hours: 'الإثنين – السبت · 9:00 ص – 8:00 م',
     mapFrameLabel: '123 شارع ويلنس، دبي',

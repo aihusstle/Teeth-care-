@@ -150,7 +150,7 @@ export function SmileAuraTemplate() {
             </a>
 
             <nav
-              aria-label="Primary navigation"
+              aria-label={isRtl ? 'التنقل الرئيسي' : 'Primary navigation'}
               className="hidden lg:flex items-center gap-[clamp(10px,2vw,40px)]"
             >
               {content.headerNav.map((link) => (
@@ -173,7 +173,7 @@ export function SmileAuraTemplate() {
               <button
                 type="button"
                 onClick={toggleLang}
-                aria-label="Switch language"
+                aria-label={isRtl ? 'تغيير اللغة' : 'Switch language'}
                 className="inline-flex items-center gap-1.5 lg:gap-2 px-3.5 lg:px-4 py-2 lg:py-2.5 rounded-full border border-[#CBD5E1] bg-white text-[#0E253F] text-[15px] lg:text-[clamp(15.5px,1.18vw,17px)] font-semibold hover:bg-[#EEF3F9] transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Globe className="w-4 h-4 lg:w-4.5 lg:h-4.5 shrink-0" strokeWidth={1.9} />
@@ -197,7 +197,15 @@ export function SmileAuraTemplate() {
               <button
                 type="button"
                 onClick={() => setTabletMenuOpen((prev) => !prev)}
-                aria-label={tabletMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-label={
+                  tabletMenuOpen
+                    ? isRtl
+                      ? 'إغلاق قائمة التنقل'
+                      : 'Close navigation menu'
+                    : isRtl
+                      ? 'فتح قائمة التنقل'
+                      : 'Open navigation menu'
+                }
                 aria-expanded={tabletMenuOpen}
                 className="lg:hidden flex items-center justify-center w-10 h-10 rounded-xl border border-[#DCE4EE] text-[#0E253F] hover:bg-[#EEF3F9] transition-colors cursor-pointer shrink-0"
               >
@@ -213,7 +221,7 @@ export function SmileAuraTemplate() {
           <AnimatePresence initial={false}>
             {tabletMenuOpen && (
               <motion.nav
-                aria-label="Tablet navigation"
+                aria-label={isRtl ? 'قائمة التنقل' : 'Tablet navigation'}
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
@@ -595,7 +603,7 @@ export function SmileAuraTemplate() {
                 <button
                   type="button"
                   onClick={handlePrevTestimonial}
-                  aria-label="Previous testimonial"
+                  aria-label={isRtl ? 'التقييم السابق' : 'Previous testimonial'}
                   className="flex items-center justify-center w-[clamp(44px,4.2vw,62px)] h-[clamp(44px,4.2vw,62px)] rounded-full border border-[#CBD5E1] bg-white text-[#0E253F] hover:bg-[#EEF3F9] hover:border-[#0E253F]/40 transition-colors shrink-0 cursor-pointer"
                 >
                   <ArrowLeft className="w-5.5 h-5.5 lg:w-6 lg:h-6 rtl:rotate-180" strokeWidth={1.7} />
@@ -655,7 +663,11 @@ export function SmileAuraTemplate() {
                       <div className="pe-2 min-w-0">
                         <div
                           className="flex items-center gap-1.5 mb-2.5 lg:mb-3"
-                          aria-label={`${activeTestimonial.rating} out of 5 stars`}
+                          aria-label={
+                            isRtl
+                              ? `${activeTestimonial.rating} من 5 نجوم`
+                              : `${activeTestimonial.rating} out of 5 stars`
+                          }
                         >
                           {Array.from({ length: activeTestimonial.rating }).map((_, idx) => (
                             <Star
@@ -682,7 +694,7 @@ export function SmileAuraTemplate() {
                 <button
                   type="button"
                   onClick={handleNextTestimonial}
-                  aria-label="Next testimonial"
+                  aria-label={isRtl ? 'التقييم التالي' : 'Next testimonial'}
                   className="flex items-center justify-center w-[clamp(44px,4.2vw,62px)] h-[clamp(44px,4.2vw,62px)] rounded-full border border-[#CBD5E1] bg-white text-[#0E253F] hover:bg-[#EEF3F9] hover:border-[#0E253F]/40 transition-colors shrink-0 cursor-pointer"
                 >
                   <ArrowRight className="w-5.5 h-5.5 lg:w-6 lg:h-6 rtl:rotate-180" strokeWidth={1.7} />
@@ -907,7 +919,7 @@ export function SmileAuraTemplate() {
               </div>
 
               <nav
-                aria-label="Footer navigation"
+                aria-label={isRtl ? 'روابط التذييل' : 'Footer navigation'}
                 className="col-span-2 xl:col-span-1 xl:order-2 flex flex-wrap items-center justify-center gap-x-6 xl:gap-x-[clamp(14px,1.5vw,26px)] gap-y-2.5 pt-4 xl:pt-0 border-t border-[#EDF2F7] xl:border-t-0"
               >
                 {content.footerNav.map((link) => (

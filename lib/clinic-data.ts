@@ -264,7 +264,7 @@ export const FAQS: FaqItem[] = [
 
 export const CONTACT_INFO = {
   address: '123 Wellness Street, Dubai, UAE',
-  phone: '+971 4 123 4567',
+  phone: '+213 674 361 675',
   email: 'hello@smileaura.ae',
   hours: 'Mon – Sat · 9:00 AM – 8:00 PM',
 };

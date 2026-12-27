@@ -185,7 +185,7 @@ function GalleryLightbox({
       className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-[#051221]/90 p-4 sm:p-8 cursor-pointer"
       role="dialog"
       aria-modal="true"
-      aria-label={meta?.title || 'Clinic gallery'}
+      aria-label={meta?.title || (isAr ? 'معرض العيادة' : 'Clinic gallery')}
     >
       {/* Prominent Fixed Top X Close Button — Always Visible on All Devices */}
       <button
@@ -437,7 +437,7 @@ function ClinicModalInner({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close modal"
+          aria-label={isAr ? 'إغلاق النافذة' : 'Close modal'}
           className="flex items-center justify-center w-10 h-10 rounded-full border border-[#CBD5E1] text-[#0E253F] hover:bg-[#EEF3F9] transition-colors cursor-pointer shrink-0"
         >
           <X className="w-5.5 h-5.5" />
@@ -880,7 +880,15 @@ function ClinicModalInner({
                 type="button"
                 onClick={() => setIsPlaying((p) => !p)}
                 className="relative z-10 flex items-center justify-center w-20 h-20 rounded-full bg-white/95 text-[#0E253F] shadow-xl hover:scale-105 transition-transform cursor-pointer"
-                aria-label={isPlaying ? 'Pause preview' : 'Play preview'}
+                aria-label={
+                  isPlaying
+                    ? isAr
+                      ? 'إيقاف المعاينة'
+                      : 'Pause preview'
+                    : isAr
+                      ? 'تشغيل المعاينة'
+                      : 'Play preview'
+                }
               >
                 {isPlaying ? (
                   <Pause className="w-9 h-9" />

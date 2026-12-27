@@ -25,21 +25,73 @@ const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   fallback: ['Tahoma', 'Arial', 'sans-serif'],
 });
 
+const SITE_TITLE = 'SmileAura Dental Clinic – Cosmetic & Family Dentistry';
+const SITE_DESCRIPTION =
+  'Book cosmetic dentistry, teeth whitening, clear aligners, veneers, and dental implants with SmileAura Dental Clinic. Bilingual EN/AR care & instant WhatsApp booking.';
+const appUrl = process.env.APP_URL?.trim();
+
 export const metadata: Metadata = {
-  title: 'SmileAura Structural Blueprint',
-  description:
-    'Image-free desktop and mobile structural wireframe rebuilding the SmileAura Dental Clinic landing page layout with enlarged, high-legibility typography.',
+  ...(appUrl ? { metadataBase: new URL(appUrl), alternates: { canonical: '/' } } : {}),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  keywords: [
+    'SmileAura Dental Clinic',
+    'dental clinic',
+    'cosmetic dentistry',
+    'teeth whitening',
+    'dental implants',
+    'orthodontics',
+    'clear aligners',
+    'عيادة أسنان',
+    'تجميل الأسنان',
+    'تبييض الأسنان',
+    'زراعة الأسنان',
+    'تقويم الأسنان',
+  ],
   openGraph: {
-    title: 'SmileAura Structural Blueprint',
-    description:
-      'Image-free desktop and mobile structural wireframe rebuilding the SmileAura Dental Clinic landing page layout with enlarged, high-legibility typography.',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    siteName: 'SmileAura Dental Clinic',
     type: 'website',
+    locale: 'en_US',
+    alternateLocale: ['ar_AR'],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'SmileAura Structural Blueprint',
-    description:
-      'Image-free desktop and mobile structural wireframe rebuilding the SmileAura Dental Clinic landing page layout with enlarged, high-legibility typography.',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+};
+
+const clinicJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Dentist',
+  name: 'SmileAura Dental Clinic',
+  description: SITE_DESCRIPTION,
+  telephone: '+213674361675',
+  ...(appUrl ? { url: appUrl } : {}),
+  medicalSpecialty: ['CosmeticDentistry', 'Orthodontics', 'Dentistry'],
+  availableLanguage: ['English', 'Arabic'],
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: [
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+      ],
+      opens: '09:00',
+      closes: '20:00',
+    },
+  ],
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: '4.9',
+    bestRating: '5',
+    reviewCount: '25000',
   },
 };
 
@@ -57,6 +109,12 @@ export default function RootLayout({
         className="font-sans bg-white text-[#0E253F] antialiased selection:bg-[#0E253F] selection:text-white"
         suppressHydrationWarning
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(clinicJsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
         {children}
         <AdPixels />
       </body>

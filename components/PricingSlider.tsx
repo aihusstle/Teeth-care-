@@ -42,6 +42,7 @@ export function PricingSlider({
   const [activeIndex, setActiveIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const plans = content.pricingPlans;
+  const isAr = content.switchLabel === 'EN';
 
   const scrollToCard = (index: number) => {
     const track = trackRef.current;
@@ -348,7 +349,7 @@ export function PricingSlider({
         <button
           type="button"
           onClick={() => scrollToCard(activeIndex - 1)}
-          aria-label="Previous pricing plan"
+          aria-label={isAr ? 'الباقة السابقة' : 'Previous pricing plan'}
           className={`flex items-center justify-center rounded-full border border-[#CBD5E1] bg-white text-[#0E253F] hover:bg-[#EEF3F9] hover:border-[#0E253F]/40 transition-colors cursor-pointer ${
             compact ? 'w-10 h-10' : 'w-12 h-12'
           }`}
@@ -362,7 +363,11 @@ export function PricingSlider({
               key={plan.id}
               type="button"
               onClick={() => scrollToCard(idx)}
-              aria-label={`View pricing card ${idx + 1}: ${plan.serviceTitle}`}
+              aria-label={
+                isAr
+                  ? `عرض باقة ${idx + 1}: ${plan.serviceTitle}`
+                  : `View pricing card ${idx + 1}: ${plan.serviceTitle}`
+              }
               className={`h-2.5 rounded-full transition-all cursor-pointer ${
                 idx === activeIndex ? 'w-7 bg-[#0E253F]' : 'w-2.5 bg-[#0E253F]/25'
               }`}
@@ -373,7 +378,7 @@ export function PricingSlider({
         <button
           type="button"
           onClick={() => scrollToCard(activeIndex + 1)}
-          aria-label="Next pricing plan"
+          aria-label={isAr ? 'الباقة التالية' : 'Next pricing plan'}
           className={`flex items-center justify-center rounded-full border border-[#CBD5E1] bg-white text-[#0E253F] hover:bg-[#EEF3F9] hover:border-[#0E253F]/40 transition-colors cursor-pointer ${
             compact ? 'w-10 h-10' : 'w-12 h-12'
           }`}

@@ -1,6 +1,6 @@
 {
   "name": "SmileAura Structural Blueprint",
-  "description": "Image-free desktop structural wireframe rebuilding the SmileAura Dental Clinic landing page layout with enlarged, high-legibility typography.",
+  "description": "Book cosmetic dentistry, teeth whitening, clear aligners, veneers, and dental implants with SmileAura Dental Clinic. Bilingual EN/AR care & instant WhatsApp booking.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

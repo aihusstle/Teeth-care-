@@ -11,6 +11,7 @@ interface BeforeAfterSliderProps {
   beforeLabel?: string;
   afterLabel?: string;
   beforeFilterClass?: string;
+  isAr?: boolean;
 }
 
 export function BeforeAfterSlider({
@@ -19,6 +20,7 @@ export function BeforeAfterSlider({
   beforeLabel = 'Before',
   afterLabel = 'After',
   beforeFilterClass = 'sepia-[0.38] saturate-[1.18] brightness-[0.87] contrast-[0.93]',
+  isAr = false,
 }: BeforeAfterSliderProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState(50);
@@ -69,7 +71,9 @@ export function BeforeAfterSlider({
       onKeyDown={handleKeyDown}
       tabIndex={0}
       role="slider"
-      aria-label={`Before and after comparison: ${alt}`}
+      aria-label={
+        isAr ? `مقارنة قبل وبعد: ${alt}` : `Before and after comparison: ${alt}`
+      }
       aria-valuemin={16}
       aria-valuemax={84}
       aria-valuenow={Math.round(position)}

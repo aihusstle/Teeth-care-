@@ -25,6 +25,7 @@ export function ResultsShowcase({
   compact = false,
 }: ResultsShowcaseProps) {
   const cases = content.resultCases;
+  const isAr = content.switchLabel === 'EN';
   const [caseIndex, setCaseIndex] = useState(0);
   const swipeStartX = useRef<number | null>(null);
 
@@ -80,13 +81,14 @@ export function ResultsShowcase({
           beforeLabel={content.beforeLabel}
           afterLabel={content.afterLabel}
           beforeFilterClass={CASE_BEFORE_FILTERS[activeCase.id]}
+          isAr={isAr}
         />
 
         {/* Floating Edge Arrows to Flip Between the 5 Real Cases */}
         <button
           type="button"
           onClick={handlePrev}
-          aria-label="Previous transformation case"
+          aria-label={isAr ? 'الحالة السابقة' : 'Previous transformation case'}
           className="absolute top-1/2 left-3 -translate-y-1/2 z-20 flex items-center justify-center w-10 h-10 rounded-full bg-white/92 backdrop-blur-sm border border-[#0E253F]/15 text-[#0E253F] shadow-md hover:bg-white hover:scale-105 transition-all cursor-pointer"
         >
           <ChevronLeft className="w-5 h-5" strokeWidth={2.2} />
@@ -94,7 +96,7 @@ export function ResultsShowcase({
         <button
           type="button"
           onClick={handleNext}
-          aria-label="Next transformation case"
+          aria-label={isAr ? 'الحالة التالية' : 'Next transformation case'}
           className="absolute top-1/2 right-3 -translate-y-1/2 z-20 flex items-center justify-center w-10 h-10 rounded-full bg-white/92 backdrop-blur-sm border border-[#0E253F]/15 text-[#0E253F] shadow-md hover:bg-white hover:scale-105 transition-all cursor-pointer"
         >
           <ChevronRight className="w-5 h-5" strokeWidth={2.2} />
@@ -131,7 +133,9 @@ export function ResultsShowcase({
               key={c.id}
               type="button"
               onClick={() => setCaseIndex(idx)}
-              aria-label={`View case ${idx + 1}: ${c.title}`}
+              aria-label={
+                isAr ? `عرض الحالة ${idx + 1}: ${c.title}` : `View case ${idx + 1}: ${c.title}`
+              }
               className={`h-2.5 rounded-full transition-all cursor-pointer ${
                 idx === caseIndex ? 'w-7 bg-[#0E253F]' : 'w-2.5 bg-[#0E253F]/25'
               }`}

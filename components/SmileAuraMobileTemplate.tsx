@@ -183,7 +183,7 @@ export function SmileAuraMobileTemplate({
             <button
               type="button"
               onClick={onToggleLang}
-              aria-label="Switch language"
+              aria-label={isRtl ? 'تغيير اللغة' : 'Switch language'}
               className="inline-flex items-center gap-1 px-2 min-[380px]:px-2.5 py-1.5 rounded-full border border-[#0E253F]/18 bg-white/75 backdrop-blur-sm text-[#0E253F] text-[11.5px] min-[380px]:text-[12.5px] font-semibold whitespace-nowrap cursor-pointer"
             >
               <Globe className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} />
@@ -193,7 +193,15 @@ export function SmileAuraMobileTemplate({
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
-              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-label={
+                menuOpen
+                  ? isRtl
+                    ? 'إغلاق قائمة التنقل'
+                    : 'Close navigation menu'
+                  : isRtl
+                    ? 'فتح قائمة التنقل'
+                    : 'Open navigation menu'
+              }
               aria-expanded={menuOpen}
               className="flex items-center justify-center w-8.5 h-8.5 min-[380px]:w-9 min-[380px]:h-9 rounded-xl text-[#0E253F] hover:bg-[#EEF3F9] transition-colors cursor-pointer shrink-0"
             >
@@ -209,7 +217,7 @@ export function SmileAuraMobileTemplate({
         <AnimatePresence initial={false}>
           {menuOpen && (
             <motion.nav
-              aria-label="Mobile navigation"
+              aria-label={isRtl ? 'قائمة الجوال' : 'Mobile navigation'}
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
@@ -637,7 +645,7 @@ export function SmileAuraMobileTemplate({
             <button
               type="button"
               onClick={handlePrev}
-              aria-label="Previous testimonial"
+              aria-label={isRtl ? 'التقييم السابق' : 'Previous testimonial'}
               className="flex items-center justify-center w-9 h-9 rounded-full bg-white border border-[#CBD5E1] shadow-sm text-[#0E253F] hover:bg-[#EEF3F9] transition-colors cursor-pointer shrink-0"
             >
               <ArrowLeft className="w-4.5 h-4.5 rtl:rotate-180" strokeWidth={2} />
@@ -696,7 +704,11 @@ export function SmileAuraMobileTemplate({
                   <div className="min-w-0">
                     <div
                       className="flex items-center justify-center min-[390px]:justify-start gap-0.5 mb-1.5"
-                      aria-label={`${activeTestimonial.rating} out of 5 stars`}
+                      aria-label={
+                        isRtl
+                          ? `${activeTestimonial.rating} من 5 نجوم`
+                          : `${activeTestimonial.rating} out of 5 stars`
+                      }
                     >
                       {Array.from({ length: activeTestimonial.rating }).map((_, idx) => (
                         <Star
@@ -719,7 +731,7 @@ export function SmileAuraMobileTemplate({
             <button
               type="button"
               onClick={handleNext}
-              aria-label="Next testimonial"
+              aria-label={isRtl ? 'التقييم التالي' : 'Next testimonial'}
               className="flex items-center justify-center w-9 h-9 rounded-full bg-white border border-[#CBD5E1] shadow-sm text-[#0E253F] hover:bg-[#EEF3F9] transition-colors cursor-pointer shrink-0"
             >
               <ArrowRight className="w-4.5 h-4.5 rtl:rotate-180" strokeWidth={2} />
@@ -731,7 +743,7 @@ export function SmileAuraMobileTemplate({
               <button
                 key={item.id}
                 type="button"
-                aria-label={`Show testimonial ${idx + 1}`}
+                aria-label={isRtl ? `عرض التقييم ${idx + 1}` : `Show testimonial ${idx + 1}`}
                 onClick={() => {
                   setTestimonialDir(idx >= testimonialIdx ? 1 : -1);
                   setTestimonialIdx(idx);
@@ -899,7 +911,7 @@ export function SmileAuraMobileTemplate({
 
           {/* Full Mobile Footer Navigation Links */}
           <nav
-            aria-label="Mobile footer navigation"
+            aria-label={isRtl ? 'روابط التذييل' : 'Mobile footer navigation'}
             className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 max-w-xs"
           >
             {content.footerNav.map((link) => (
