@@ -270,39 +270,22 @@ function GalleryLightbox({
 
 function ModalBookFooter({
   bookLabel,
-  whatsappLabel,
-  whatsappText,
   onBook,
 }: {
   bookLabel: string;
-  whatsappLabel: string;
-  whatsappText: string;
   onBook: () => void;
 }) {
-  const waHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappText)}`;
   return (
-    <div className="shrink-0 border-t border-[#E2E8F0] bg-[#F7FAFD] px-5 sm:px-8 py-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+    <div className="mt-6 pt-5 border-t border-[#E2E8F0]">
       <button
         type="button"
         onClick={onBook}
-        className="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#0E253F] text-white text-[16.5px] font-semibold border border-transparent neon-book-pulse hover:bg-[#173558] transition-colors cursor-pointer"
+        className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#0E253F] text-white text-[16.5px] font-semibold border border-transparent neon-book-pulse hover:bg-[#173558] transition-colors cursor-pointer"
       >
         <Calendar className="w-5 h-5 shrink-0" />
         <span>{bookLabel}</span>
         <ArrowRight className="w-5 h-5 rtl:rotate-180 shrink-0" />
       </button>
-      <a
-        href={waHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={() => trackContactEvent('whatsapp')}
-        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white/90 border border-[#25D366]/65 text-[#0B4D26] text-[16px] font-bold hover:bg-[#25D366]/15 transition-colors whitespace-nowrap"
-      >
-        <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#25D366] text-white shrink-0">
-          <WhatsAppIcon className="w-4.5 h-4.5" />
-        </span>
-        <span>{whatsappLabel}</span>
-      </a>
     </div>
   );
 }
@@ -934,6 +917,10 @@ function ClinicModalInner({
                 </div>
               ))}
             </div>
+            <ModalBookFooter
+              bookLabel={m.bookConsultation}
+              onBook={() => onBookService(allBookingChoices[0].value)}
+            />
           </div>
         )}
 
@@ -968,6 +955,10 @@ function ClinicModalInner({
                 </li>
               ))}
             </ul>
+            <ModalBookFooter
+              bookLabel={`${m.bookServicePrefix} ${modal.service.title}`}
+              onBook={() => onBookService(modal.service.title)}
+            />
           </div>
         )}
 
@@ -1033,6 +1024,10 @@ function ClinicModalInner({
                 ))}
               </ul>
             </div>
+            <ModalBookFooter
+              bookLabel={`${m.bookServicePrefix} — ${modal.plan.price}`}
+              onBook={() => onBookService(`${modal.plan.serviceTitle} (${modal.plan.price})`)}
+            />
           </div>
         )}
 
@@ -1097,6 +1092,10 @@ function ClinicModalInner({
                 </p>
               </div>
             </div>
+            <ModalBookFooter
+              bookLabel={m.bookWithDoctor(modal.doctor.name)}
+              onBook={() => onBookService(allBookingChoices[0].value, modal.doctor.name)}
+            />
           </div>
         )}
 
@@ -1106,43 +1105,6 @@ function ClinicModalInner({
           </div>
         )}
       </div>
-
-      {/* Pinned Sticky Bottom Booking Bar on Services, Pricing, Doctors & About */}
-      {modal.type === 'service' && (
-        <ModalBookFooter
-          bookLabel={`${m.bookServicePrefix} ${modal.service.title}`}
-          whatsappLabel={content.bookNowWhatsapp}
-          whatsappText={`${content.whatsappMessage} (${modal.service.title})`}
-          onBook={() => onBookService(modal.service.title)}
-        />
-      )}
-
-      {modal.type === 'pricing' && (
-        <ModalBookFooter
-          bookLabel={`${m.bookServicePrefix} — ${modal.plan.price}`}
-          whatsappLabel={content.bookNowWhatsapp}
-          whatsappText={`${content.whatsappMessage} (${modal.plan.serviceTitle} - ${modal.plan.price})`}
-          onBook={() => onBookService(`${modal.plan.serviceTitle} (${modal.plan.price})`)}
-        />
-      )}
-
-      {modal.type === 'doctor' && (
-        <ModalBookFooter
-          bookLabel={m.bookWithDoctor(modal.doctor.name)}
-          whatsappLabel={content.bookNowWhatsapp}
-          whatsappText={`${content.whatsappMessage} (${modal.doctor.name})`}
-          onBook={() => onBookService(allBookingChoices[0].value, modal.doctor.name)}
-        />
-      )}
-
-      {modal.type === 'about' && (
-        <ModalBookFooter
-          bookLabel={m.bookConsultation}
-          whatsappLabel={content.bookNowWhatsapp}
-          whatsappText={content.whatsappMessage}
-          onBook={() => onBookService(allBookingChoices[0].value)}
-        />
-      )}
     </>
   );
 }
