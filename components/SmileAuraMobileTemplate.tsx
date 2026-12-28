@@ -30,10 +30,12 @@ import {
   Twitter,
   Globe,
   Link2,
+  ChevronDown,
 } from 'lucide-react';
 import type { ServiceItem } from '@/lib/clinic-data';
 import { CLINIC_IMAGES, getSpecialistImage } from '@/lib/clinic-images';
 import { LINKTREE_URL, type Lang, type SiteContent } from '@/lib/translations';
+import { getSafeExternalUrl } from '@/lib/safe-url';
 import { MonogramPortrait } from './MonogramPortrait';
 import { ResultsShowcase } from './ResultsShowcase';
 import { PricingSlider } from './PricingSlider';
@@ -94,7 +96,15 @@ export function SmileAuraMobileTemplate({
   const [testimonialIdx, setTestimonialIdx] = useState(0);
   const [testimonialDir, setTestimonialDir] = useState<1 | -1>(1);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
+  const [showAllSpecialists, setShowAllSpecialists] = useState(false);
+  const [showAllFaqs, setShowAllFaqs] = useState(false);
   const isRtl = lang === 'ar';
+  const visibleSpecialists = showAllSpecialists
+    ? content.specialists
+    : content.specialists.slice(0, 4);
+  const visibleFaqs = showAllFaqs ? content.faqs : content.faqs.slice(0, 5);
+  const hiddenFaqsCount = Math.max(0, content.faqs.length - 5);
+  const hiddenSpecialistsCount = Math.max(0, content.specialists.length - 4);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -183,8 +193,8 @@ export function SmileAuraMobileTemplate({
             <button
               type="button"
               onClick={onToggleLang}
-              aria-label={isRtl ? 'تغيير اللغة' : 'Switch language'}
-              className="inline-flex items-center gap-1 px-2 min-[380px]:px-2.5 py-1.5 rounded-full border border-[#0E253F]/18 bg-white/75 backdrop-blur-sm text-[#0E253F] text-[11.5px] min-[380px]:text-[12.5px] font-semibold whitespace-nowrap cursor-pointer"
+              aria-label="Switch language"
+              className="inline-flex items-center gap-1 px-2 min-[380px]:px-2.5 py-1.5 rounded-full border border-[#0E253F]/18 bg-white/90 text-[#0E253F] text-[11.5px] min-[380px]:text-[12.5px] font-semibold whitespace-nowrap cursor-pointer"
             >
               <Globe className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} />
               <span>{content.switchLabel}</span>
@@ -193,15 +203,7 @@ export function SmileAuraMobileTemplate({
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
-              aria-label={
-                menuOpen
-                  ? isRtl
-                    ? 'إغلاق قائمة التنقل'
-                    : 'Close navigation menu'
-                  : isRtl
-                    ? 'فتح قائمة التنقل'
-                    : 'Open navigation menu'
-              }
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={menuOpen}
               className="flex items-center justify-center w-8.5 h-8.5 min-[380px]:w-9 min-[380px]:h-9 rounded-xl text-[#0E253F] hover:bg-[#EEF3F9] transition-colors cursor-pointer shrink-0"
             >
@@ -217,7 +219,7 @@ export function SmileAuraMobileTemplate({
         <AnimatePresence initial={false}>
           {menuOpen && (
             <motion.nav
-              aria-label={isRtl ? 'قائمة الجوال' : 'Mobile navigation'}
+              aria-label="Mobile navigation"
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
@@ -303,7 +305,7 @@ export function SmileAuraMobileTemplate({
 
           {/* Hero Copy Zone nestled cleanly on the soft bottom fade into pure white */}
           <div className="relative z-10 -mt-[70px] px-4 pb-5">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/88 backdrop-blur-md border border-[#DCE4EE] shadow-[0_2px_12px_rgba(14,37,63,0.07)] text-[#0E253F] text-[14px] font-semibold">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/94 border border-[#DCE4EE] shadow-[0_2px_10px_rgba(14,37,63,0.06)] text-[#0E253F] text-[14px] font-semibold">
               <span
                 className="w-2 h-2 rounded-full bg-[#2F4766] shrink-0"
                 aria-hidden="true"
@@ -391,7 +393,7 @@ export function SmileAuraMobileTemplate({
         {/* ═══════════════════════════════════════════════════
             MOBILE SERVICES (EXACT 2×3 GRID)
         ═══════════════════════════════════════════════════ */}
-        <section id="m-services" className="w-full bg-white px-4 py-12 scroll-mt-[66px]">
+        <section id="m-services" className="cv-auto w-full bg-white px-4 py-12 scroll-mt-[66px]">
           <div className="text-center mb-7">
             <LinedKicker>{content.servicesKicker}</LinedKicker>
             <h2 className="mt-2.5 font-serif text-[clamp(26px,7.5vw,32px)] font-semibold text-[#0E253F] leading-[1.16] text-balance">
@@ -459,7 +461,7 @@ export function SmileAuraMobileTemplate({
         {/* ═══════════════════════════════════════════════════
             MOBILE ABOUT
         ═══════════════════════════════════════════════════ */}
-        <section id="m-about" className="w-full bg-white px-4 py-10 border-t border-[#E8EEF5] scroll-mt-[66px]">
+        <section id="m-about" className="cv-auto w-full bg-white px-4 py-10 border-t border-[#E8EEF5] scroll-mt-[66px]">
           <div className="text-center">
             <LinedKicker>{content.aboutKicker}</LinedKicker>
             <h2 className="mt-2.5 font-serif text-[clamp(26px,7.5vw,32px)] font-semibold text-[#0E253F] leading-[1.16]">
@@ -505,7 +507,7 @@ export function SmileAuraMobileTemplate({
         {/* ═══════════════════════════════════════════════════
             MOBILE SPECIALISTS (EXACT 2×2 GRID — CLICKABLE)
         ═══════════════════════════════════════════════════ */}
-        <section id="m-specialists" className="w-full bg-white px-4 py-10 scroll-mt-[66px]">
+        <section id="m-specialists" className="cv-auto w-full bg-white px-4 py-10 scroll-mt-[66px]">
           <div className="text-center mb-6">
             <LinedKicker>{content.specialistsKicker}</LinedKicker>
             <p className="mt-2 text-[17px] font-semibold text-[#0E253F]">
@@ -514,7 +516,7 @@ export function SmileAuraMobileTemplate({
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:gap-4 items-stretch max-w-[600px] mx-auto">
-            {content.specialists.map((doctor) => (
+            {visibleSpecialists.map((doctor) => (
               <button
                 key={doctor.id}
                 type="button"
@@ -561,12 +563,38 @@ export function SmileAuraMobileTemplate({
               </button>
             ))}
           </div>
+
+          {content.specialists.length > 4 && (
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAllSpecialists((prev) => !prev)}
+                aria-expanded={showAllSpecialists}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[#CBD5E1] bg-white text-[#0E253F] text-[15px] font-semibold active:bg-[#EEF3F9] transition-colors cursor-pointer"
+              >
+                <span>
+                  {showAllSpecialists
+                    ? isRtl
+                      ? 'عرض أقل'
+                      : 'Show Less'
+                    : isRtl
+                      ? `عرض المزيد (${hiddenSpecialistsCount})`
+                      : `Show More (${hiddenSpecialistsCount})`}
+                </span>
+                <ChevronDown
+                  className={`w-4.5 h-4.5 transition-transform duration-200 ${
+                    showAllSpecialists ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+            </div>
+          )}
         </section>
 
         {/* ═══════════════════════════════════════════════════
             MOBILE RESULTS (5 REAL SWIPEABLE CASES)
         ═══════════════════════════════════════════════════ */}
-        <section id="m-results" className="w-full bg-[#F4F7FB] py-12 border-t border-[#E5ECF4] scroll-mt-[66px]">
+        <section id="m-results" className="cv-auto w-full bg-[#F4F7FB] py-12 border-t border-[#E5ECF4] scroll-mt-[66px]">
           <div className="px-4 text-center mb-6">
             <LinedKicker>{content.resultsKicker}</LinedKicker>
             <h2 className="mt-2.5 font-serif text-[clamp(26px,7.5vw,32px)] font-semibold text-[#0E253F] leading-[1.15]">
@@ -633,7 +661,7 @@ export function SmileAuraMobileTemplate({
         {/* ═══════════════════════════════════════════════════
             MOBILE TESTIMONIALS
         ═══════════════════════════════════════════════════ */}
-        <section className="w-full bg-[#F4F7FB] px-4 py-12">
+        <section className="cv-auto w-full bg-[#F4F7FB] px-4 py-12">
           <div className="text-center mb-7">
             <LinedKicker>{content.testimonialsKicker}</LinedKicker>
             <p className="mt-2 text-[18px] font-semibold text-[#0E253F]">
@@ -645,7 +673,7 @@ export function SmileAuraMobileTemplate({
             <button
               type="button"
               onClick={handlePrev}
-              aria-label={isRtl ? 'التقييم السابق' : 'Previous testimonial'}
+              aria-label="Previous testimonial"
               className="flex items-center justify-center w-9 h-9 rounded-full bg-white border border-[#CBD5E1] shadow-sm text-[#0E253F] hover:bg-[#EEF3F9] transition-colors cursor-pointer shrink-0"
             >
               <ArrowLeft className="w-4.5 h-4.5 rtl:rotate-180" strokeWidth={2} />
@@ -704,11 +732,7 @@ export function SmileAuraMobileTemplate({
                   <div className="min-w-0">
                     <div
                       className="flex items-center justify-center min-[390px]:justify-start gap-0.5 mb-1.5"
-                      aria-label={
-                        isRtl
-                          ? `${activeTestimonial.rating} من 5 نجوم`
-                          : `${activeTestimonial.rating} out of 5 stars`
-                      }
+                      aria-label={`${activeTestimonial.rating} out of 5 stars`}
                     >
                       {Array.from({ length: activeTestimonial.rating }).map((_, idx) => (
                         <Star
@@ -731,7 +755,7 @@ export function SmileAuraMobileTemplate({
             <button
               type="button"
               onClick={handleNext}
-              aria-label={isRtl ? 'التقييم التالي' : 'Next testimonial'}
+              aria-label="Next testimonial"
               className="flex items-center justify-center w-9 h-9 rounded-full bg-white border border-[#CBD5E1] shadow-sm text-[#0E253F] hover:bg-[#EEF3F9] transition-colors cursor-pointer shrink-0"
             >
               <ArrowRight className="w-4.5 h-4.5 rtl:rotate-180" strokeWidth={2} />
@@ -743,7 +767,7 @@ export function SmileAuraMobileTemplate({
               <button
                 key={item.id}
                 type="button"
-                aria-label={isRtl ? `عرض التقييم ${idx + 1}` : `Show testimonial ${idx + 1}`}
+                aria-label={`Show testimonial ${idx + 1}`}
                 onClick={() => {
                   setTestimonialDir(idx >= testimonialIdx ? 1 : -1);
                   setTestimonialIdx(idx);
@@ -761,7 +785,7 @@ export function SmileAuraMobileTemplate({
         {/* ═══════════════════════════════════════════════════
             MOBILE FAQ
         ═══════════════════════════════════════════════════ */}
-        <section id="m-faq" className="w-full bg-white px-4 py-12 scroll-mt-[66px]">
+        <section id="m-faq" className="cv-auto w-full bg-white px-4 py-12 scroll-mt-[66px]">
           <div className="text-center mb-6">
             <LinedKicker>{content.faqKicker}</LinedKicker>
             <p className="mt-2 text-[17px] font-semibold text-[#0E253F]">
@@ -770,7 +794,7 @@ export function SmileAuraMobileTemplate({
           </div>
 
           <div className="space-y-2.5">
-            {content.faqs.map((item) => {
+            {visibleFaqs.map((item) => {
               const isOpen = openFaqId === item.id;
               return (
                 <div
@@ -818,6 +842,32 @@ export function SmileAuraMobileTemplate({
               );
             })}
           </div>
+
+          {content.faqs.length > 5 && (
+            <div className="mt-5 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAllFaqs((prev) => !prev)}
+                aria-expanded={showAllFaqs}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[#CBD5E1] bg-white text-[#0E253F] text-[15px] font-semibold active:bg-[#EEF3F9] transition-colors cursor-pointer"
+              >
+                <span>
+                  {showAllFaqs
+                    ? isRtl
+                      ? 'عرض أقل'
+                      : 'Show Less'
+                    : isRtl
+                      ? `عرض المزيد (${hiddenFaqsCount})`
+                      : `Show More (${hiddenFaqsCount})`}
+                </span>
+                <ChevronDown
+                  className={`w-4.5 h-4.5 transition-transform duration-200 ${
+                    showAllFaqs ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+            </div>
+          )}
         </section>
 
         {/* ═══════════════════════════════════════════════════
@@ -854,7 +904,7 @@ export function SmileAuraMobileTemplate({
         {/* ═══════════════════════════════════════════════════
             MOBILE VISIT OUR CLINIC + MAP + GLASSY WHATSAPP BTN
         ═══════════════════════════════════════════════════ */}
-        <section id="m-contact" className="w-full bg-white px-4 pb-10 scroll-mt-[66px]">
+        <section id="m-contact" className="cv-auto w-full bg-white px-4 pb-10 scroll-mt-[66px]">
           <div className="text-center mb-5">
             <LinedKicker>{content.contactKicker}</LinedKicker>
           </div>
@@ -911,7 +961,7 @@ export function SmileAuraMobileTemplate({
 
           {/* Full Mobile Footer Navigation Links */}
           <nav
-            aria-label={isRtl ? 'روابط التذييل' : 'Mobile footer navigation'}
+            aria-label="Mobile footer navigation"
             className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 max-w-xs"
           >
             {content.footerNav.map((link) => (
@@ -927,34 +977,23 @@ export function SmileAuraMobileTemplate({
 
           {/* Social Links + Linktree */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-5">
-            <a
-              href="#m-contact"
-              aria-label="Facebook"
-              className="text-white/90 hover:text-white transition-colors"
-            >
-              <Facebook className="w-6 h-6" strokeWidth={1.8} />
-            </a>
-            <a
-              href="#m-contact"
-              aria-label="Instagram"
-              className="text-white/90 hover:text-white transition-colors"
-            >
-              <Instagram className="w-6 h-6" strokeWidth={1.8} />
-            </a>
-            <a
-              href="#m-contact"
-              aria-label="LinkedIn"
-              className="text-white/90 hover:text-white transition-colors"
-            >
-              <Linkedin className="w-6 h-6" strokeWidth={1.8} />
-            </a>
-            <a
-              href="#m-contact"
-              aria-label="Twitter"
-              className="text-white/90 hover:text-white transition-colors"
-            >
-              <Twitter className="w-6 h-6" strokeWidth={1.8} />
-            </a>
+            {([
+              { key: 'facebook', label: 'Facebook', url: getSafeExternalUrl(process.env.NEXT_PUBLIC_FACEBOOK_URL), Icon: Facebook },
+              { key: 'instagram', label: 'Instagram', url: getSafeExternalUrl(process.env.NEXT_PUBLIC_INSTAGRAM_URL), Icon: Instagram },
+              { key: 'linkedin', label: 'LinkedIn', url: getSafeExternalUrl(process.env.NEXT_PUBLIC_LINKEDIN_URL), Icon: Linkedin },
+              { key: 'twitter', label: 'Twitter', url: getSafeExternalUrl(process.env.NEXT_PUBLIC_TWITTER_URL), Icon: Twitter },
+            ] as const).map(({ key, label, url, Icon }) => (
+              <a
+                key={key}
+                href={url || '#m-contact'}
+                target={url ? '_blank' : undefined}
+                rel={url ? 'noopener noreferrer' : undefined}
+                aria-label={label}
+                className="text-white/90 hover:text-white transition-colors"
+              >
+                <Icon className="w-6 h-6" strokeWidth={1.8} />
+              </a>
+            ))}
             <a
               href={LINKTREE_URL}
               target="_blank"
@@ -967,8 +1006,25 @@ export function SmileAuraMobileTemplate({
           </div>
         </div>
 
-        <div className="mt-6 pt-5 border-t border-white/20 text-[15px] font-medium text-white/90">
-          {content.copyright}
+        <div className="mt-6 pt-5 border-t border-white/20 space-y-2.5 text-[15px] font-medium text-white/90">
+          <p>{content.copyright}</p>
+          <div className="flex items-center justify-center gap-3 text-[14px] text-white/85">
+            <button
+              type="button"
+              onClick={() => onOpenModal({ type: 'privacy' })}
+              className="hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+            >
+              {content.privacy}
+            </button>
+            <span className="text-white/40" aria-hidden="true">|</span>
+            <button
+              type="button"
+              onClick={() => onOpenModal({ type: 'terms' })}
+              className="hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+            >
+              {content.terms}
+            </button>
+          </div>
         </div>
       </footer>
     </div>

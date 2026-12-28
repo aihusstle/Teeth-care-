@@ -77,13 +77,12 @@ export function GallerySection({
       st.moved = true;
       if (!paused) {
         setPaused(true);
-        st.startX = e.clientX;
         st.startScroll = st.target.scrollLeft;
-        return;
+        st.startX = e.clientX;
       }
     }
-    if (paused && e.pointerType !== 'touch' && st.moved) {
-      st.target.scrollLeft = st.startScroll - dx;
+    if (e.pointerType !== 'touch' && st.moved) {
+      st.target.scrollLeft = st.startScroll - (e.clientX - st.startX);
     }
   };
 
@@ -110,7 +109,7 @@ export function GallerySection({
   return (
     <section
       id={id}
-      className={`relative w-full overflow-hidden bg-white text-[#0E253F] ${
+      className={`cv-auto relative w-full overflow-hidden bg-white text-[#0E253F] ${
         compact ? 'py-11 scroll-mt-[66px]' : 'py-[clamp(52px,5vw,82px)] scroll-mt-[84px]'
       }`}
     >

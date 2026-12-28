@@ -30,10 +30,12 @@ import {
   Link2,
   Menu,
   X,
+  ChevronDown,
 } from 'lucide-react';
 import type { ServiceItem } from '@/lib/clinic-data';
 import { CLINIC_IMAGES, getSpecialistImage } from '@/lib/clinic-images';
 import { SITE_CONTENT, LINKTREE_URL, type Lang } from '@/lib/translations';
+import { getSafeExternalUrl } from '@/lib/safe-url';
 import { BrandMark } from './BrandMark';
 import { LinedKicker } from './LinedKicker';
 import { MonogramPortrait } from './MonogramPortrait';
@@ -71,16 +73,33 @@ export function SmileAuraTemplate() {
   const [testimonialIdx, setTestimonialIdx] = useState(0);
   const [testimonialDir, setTestimonialDir] = useState<1 | -1>(1);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
+  const [showAllSpecialists, setShowAllSpecialists] = useState(false);
+  const [showAllFaqs, setShowAllFaqs] = useState(false);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [tabletMenuOpen, setTabletMenuOpen] = useState(false);
+  const [viewportMode, setViewportMode] = useState<'unknown' | 'mobile' | 'desktop'>('unknown');
 
   const content = SITE_CONTENT[lang];
   const isRtl = lang === 'ar';
+  const visibleSpecialists = showAllSpecialists
+    ? content.specialists
+    : content.specialists.slice(0, 4);
+  const visibleFaqs = showAllFaqs ? content.faqs : content.faqs.slice(0, 5);
+  const hiddenFaqsCount = Math.max(0, content.faqs.length - 5);
+  const hiddenSpecialistsCount = Math.max(0, content.specialists.length - 4);
 
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
   }, [lang, isRtl]);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setViewportMode(mq.matches ? 'mobile' : 'desktop');
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const toggleLang = () => setLang((prev) => (prev === 'en' ? 'ar' : 'en'));
 
@@ -123,7 +142,8 @@ export function SmileAuraTemplate() {
 
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'}>
-      {/* Dedicated Mobile Layout (< 768px) */}
+      {/* Dedicated Mobile Layout (< 768px) — unmounted on desktop to halve DOM & animation overhead */}
+      {viewportMode !== 'desktop' && (
       <div className="md:hidden">
         <SmileAuraMobileTemplate
           lang={lang}
@@ -134,8 +154,10 @@ export function SmileAuraTemplate() {
           onSelectKey={setActiveKey}
         />
       </div>
+      )}
 
-      {/* Tablet & Desktop Layout (>= 768px) — exact distribution with fluid sizing */}
+      {/* Tablet & Desktop Layout (>= 768px) — unmounted on mobile to halve DOM & animation overhead */}
+      {viewportMode !== 'mobile' && (
       <div className="hidden md:block w-full bg-white">
         {/* ═══════════════════════════════════════════════════
             SECTION 1: ALWAYS-FIXED HEADER (HAMBURGER ON PORTRAIT TABLET, FULL NAV ON DESKTOP)
@@ -380,7 +402,7 @@ export function SmileAuraTemplate() {
             {/* ═══════════════════════════════════════════════════
                 SECTION 3: OUR SERVICES (5 EQUAL CARDS)
             ═══════════════════════════════════════════════════ */}
-            <section id="services" className="w-full bg-white px-[3%] lg:px-[4%] py-[clamp(40px,4.8vw,74px)] scroll-mt-[76px] lg:scroll-mt-[84px]">
+            <section id="services" className="cv-auto w-full bg-white px-[3%] lg:px-[4%] py-[clamp(40px,4.8vw,74px)] scroll-mt-[76px] lg:scroll-mt-[84px]">
               <div className="text-center mb-[clamp(24px,2.8vw,44px)]">
                 <LinedKicker>{content.servicesKicker}</LinedKicker>
                 <h2 className="mt-2.5 font-serif text-[clamp(28px,3.2vw,48px)] font-medium text-[#0E253F] leading-[1.15]">
@@ -432,7 +454,7 @@ export function SmileAuraTemplate() {
             {/* ═══════════════════════════════════════════════════
                 SECTION 4: ABOUT SMILEAURA (53.2 / 46.8 SPLIT)
             ═══════════════════════════════════════════════════ */}
-            <section id="about" className="w-full bg-white py-[clamp(16px,2vw,32px)] scroll-mt-[76px] lg:scroll-mt-[84px]">
+            <section id="about" className="cv-auto w-full bg-white py-[clamp(16px,2vw,32px)] scroll-mt-[76px] lg:scroll-mt-[84px]">
               <div className="w-full grid grid-cols-[53.2%_46.8%] items-center">
                 <div className="relative w-full aspect-[1.62/1] overflow-hidden border-y border-e border-[#DCE4EE] bg-[#EEF3F9]">
                   <Image
@@ -478,7 +500,7 @@ export function SmileAuraTemplate() {
             {/* ═══════════════════════════════════════════════════
                 SECTION 5: OUR SPECIALISTS (4 CLICKABLE CARDS)
             ═══════════════════════════════════════════════════ */}
-            <section id="specialists" className="w-full bg-white px-[3%] lg:px-[4%] py-[clamp(40px,4.8vw,74px)] scroll-mt-[76px] lg:scroll-mt-[84px]">
+            <section id="specialists" className="cv-auto w-full bg-white px-[3%] lg:px-[4%] py-[clamp(40px,4.8vw,74px)] scroll-mt-[76px] lg:scroll-mt-[84px]">
               <div className="text-center mb-[clamp(24px,2.8vw,42px)]">
                 <LinedKicker>{content.specialistsKicker}</LinedKicker>
                 <p className="mt-2 text-[clamp(17px,1.45vw,22px)] font-medium text-[#1E2E42]">
@@ -487,7 +509,7 @@ export function SmileAuraTemplate() {
               </div>
 
               <div className="grid grid-cols-4 gap-[1.6%] lg:gap-[2.2%] items-stretch">
-                {content.specialists.map((doctor) => (
+                {visibleSpecialists.map((doctor) => (
                   <button
                     key={doctor.id}
                     type="button"
@@ -523,12 +545,38 @@ export function SmileAuraTemplate() {
                   </button>
                 ))}
               </div>
+
+              {content.specialists.length > 4 && (
+                <div className="mt-8 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllSpecialists((prev) => !prev)}
+                    aria-expanded={showAllSpecialists}
+                    className="inline-flex items-center gap-2 px-7 py-3 rounded-full border border-[#CBD5E1] bg-white text-[#0E253F] text-[16.5px] font-semibold hover:bg-[#EEF3F9] hover:border-[#0E253F]/40 transition-colors cursor-pointer"
+                  >
+                    <span>
+                      {showAllSpecialists
+                        ? isRtl
+                          ? 'عرض أقل'
+                          : 'Show Less'
+                        : isRtl
+                          ? `عرض المزيد (${hiddenSpecialistsCount})`
+                          : `Show More (${hiddenSpecialistsCount})`}
+                    </span>
+                    <ChevronDown
+                      className={`w-5 h-5 transition-transform duration-200 ${
+                        showAllSpecialists ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                </div>
+              )}
             </section>
 
             {/* ═══════════════════════════════════════════════════
                 SECTION 6: REAL RESULTS — 5 SWIPEABLE CASES
             ═══════════════════════════════════════════════════ */}
-            <section id="results" className="w-full bg-white px-[3%] lg:px-[4%] py-[clamp(12px,1.6vw,24px)] pb-[clamp(40px,4.4vw,68px)] scroll-mt-[76px] lg:scroll-mt-[84px]">
+            <section id="results" className="cv-auto w-full bg-white px-[3%] lg:px-[4%] py-[clamp(12px,1.6vw,24px)] pb-[clamp(40px,4.4vw,68px)] scroll-mt-[76px] lg:scroll-mt-[84px]">
               <div className="w-full rounded-2xl overflow-hidden bg-[#EEF3F9] border border-[#DCE4EE]/80 grid grid-cols-[40%_60%] items-stretch min-h-[clamp(300px,28vw,420px)]">
                 <div className="flex flex-col justify-center px-[5%] lg:px-[8%] py-6 lg:py-10 min-w-0">
                   <LinedKicker align="start">{content.resultsKicker}</LinedKicker>
@@ -591,7 +639,7 @@ export function SmileAuraTemplate() {
             {/* ═══════════════════════════════════════════════════
                 SECTION 8: TESTIMONIALS (72% CENTERED CARD)
             ═══════════════════════════════════════════════════ */}
-            <section className="w-full bg-[#F6F9FC] border-t border-[#E5ECF4] px-[3%] lg:px-[4%] py-[clamp(40px,4.8vw,74px)]">
+            <section className="cv-auto w-full bg-[#F6F9FC] border-t border-[#E5ECF4] px-[3%] lg:px-[4%] py-[clamp(40px,4.8vw,74px)]">
               <div className="text-center mb-[clamp(22px,2.4vw,38px)]">
                 <LinedKicker>{content.testimonialsKicker}</LinedKicker>
                 <p className="mt-2 text-[clamp(17px,1.45vw,22px)] font-medium text-[#1E2E42]">
@@ -707,7 +755,7 @@ export function SmileAuraTemplate() {
             ═══════════════════════════════════════════════════ */}
             <section
               id="faq"
-              className="w-full bg-white border-t border-[#E5ECF4] px-[4%] py-[clamp(48px,5vw,78px)] scroll-mt-[76px] lg:scroll-mt-[84px]"
+              className="cv-auto w-full bg-white border-t border-[#E5ECF4] px-[4%] py-[clamp(48px,5vw,78px)] scroll-mt-[76px] lg:scroll-mt-[84px]"
             >
               <div className="max-w-4xl mx-auto">
                 <div className="text-center mb-[clamp(26px,2.8vw,40px)]">
@@ -718,7 +766,7 @@ export function SmileAuraTemplate() {
                 </div>
 
                 <div className="space-y-3.5">
-                  {content.faqs.map((item) => {
+                  {visibleFaqs.map((item) => {
                     const isOpen = openFaqId === item.id;
                     return (
                       <div
@@ -766,6 +814,32 @@ export function SmileAuraTemplate() {
                     );
                   })}
                 </div>
+
+                {content.faqs.length > 5 && (
+                  <div className="mt-7 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setShowAllFaqs((prev) => !prev)}
+                      aria-expanded={showAllFaqs}
+                      className="inline-flex items-center gap-2 px-7 py-3 rounded-full border border-[#CBD5E1] bg-white text-[#0E253F] text-[16.5px] font-semibold hover:bg-[#EEF3F9] hover:border-[#0E253F]/40 transition-colors cursor-pointer"
+                    >
+                      <span>
+                        {showAllFaqs
+                          ? isRtl
+                            ? 'عرض أقل'
+                            : 'Show Less'
+                          : isRtl
+                            ? `عرض المزيد (${hiddenFaqsCount})`
+                            : `Show More (${hiddenFaqsCount})`}
+                      </span>
+                      <ChevronDown
+                        className={`w-5 h-5 transition-transform duration-200 ${
+                          showAllFaqs ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                  </div>
+                )}
               </div>
             </section>
 
@@ -774,7 +848,7 @@ export function SmileAuraTemplate() {
             ═══════════════════════════════════════════════════ */}
             <section
               id="contact"
-              className="w-full bg-[#F6F9FC] border-t border-[#E5ECF4] px-[4%] py-[clamp(48px,5vw,76px)] scroll-mt-[76px] lg:scroll-mt-[84px]"
+              className="cv-auto w-full bg-[#F6F9FC] border-t border-[#E5ECF4] px-[4%] py-[clamp(48px,5vw,76px)] scroll-mt-[76px] lg:scroll-mt-[84px]"
             >
               <div className="max-w-5xl mx-auto flex flex-col">
                 <div className="text-center mb-6">
@@ -879,34 +953,23 @@ export function SmileAuraTemplate() {
               </a>
 
               <div className="flex items-center gap-3.5 lg:gap-4 shrink-0 justify-self-end xl:order-3">
-                <a
-                  href="#contact"
-                  aria-label="Facebook"
-                  className="text-[#0E253F] hover:text-[#173558] transition-colors"
-                >
-                  <Facebook className="w-5.5 h-5.5" strokeWidth={1.8} />
-                </a>
-                <a
-                  href="#contact"
-                  aria-label="Instagram"
-                  className="text-[#0E253F] hover:text-[#173558] transition-colors"
-                >
-                  <Instagram className="w-5.5 h-5.5" strokeWidth={1.8} />
-                </a>
-                <a
-                  href="#contact"
-                  aria-label="LinkedIn"
-                  className="text-[#0E253F] hover:text-[#173558] transition-colors"
-                >
-                  <Linkedin className="w-5.5 h-5.5" strokeWidth={1.8} />
-                </a>
-                <a
-                  href="#contact"
-                  aria-label="Twitter"
-                  className="text-[#0E253F] hover:text-[#173558] transition-colors"
-                >
-                  <Twitter className="w-5.5 h-5.5" strokeWidth={1.8} />
-                </a>
+                {([
+                  { key: 'facebook', label: 'Facebook', url: getSafeExternalUrl(process.env.NEXT_PUBLIC_FACEBOOK_URL), Icon: Facebook },
+                  { key: 'instagram', label: 'Instagram', url: getSafeExternalUrl(process.env.NEXT_PUBLIC_INSTAGRAM_URL), Icon: Instagram },
+                  { key: 'linkedin', label: 'LinkedIn', url: getSafeExternalUrl(process.env.NEXT_PUBLIC_LINKEDIN_URL), Icon: Linkedin },
+                  { key: 'twitter', label: 'Twitter', url: getSafeExternalUrl(process.env.NEXT_PUBLIC_TWITTER_URL), Icon: Twitter },
+                ] as const).map(({ key, label, url, Icon }) => (
+                  <a
+                    key={key}
+                    href={url || '#contact'}
+                    target={url ? '_blank' : undefined}
+                    rel={url ? 'noopener noreferrer' : undefined}
+                    aria-label={label}
+                    className="text-[#0E253F] hover:text-[#173558] transition-colors"
+                  >
+                    <Icon className="w-5.5 h-5.5" strokeWidth={1.8} />
+                  </a>
+                ))}
                 <a
                   href={LINKTREE_URL}
                   target="_blank"
@@ -937,18 +1000,27 @@ export function SmileAuraTemplate() {
             <div className="border-t border-[#DCE4EE] px-[4%] py-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-center text-[clamp(15px,1.15vw,17.5px)] font-medium text-[#1E2E42]">
               <span>{content.copyright}</span>
               <span className="text-[#94A3B8]" aria-hidden="true">|</span>
-              <a href="#top" className="hover:text-[#0E253F] transition-colors whitespace-nowrap">
+              <button
+                type="button"
+                onClick={() => setModal({ type: 'privacy' })}
+                className="hover:text-[#0E253F] transition-colors whitespace-nowrap cursor-pointer"
+              >
                 {content.privacy}
-              </a>
+              </button>
               <span className="text-[#94A3B8]" aria-hidden="true">|</span>
-              <a href="#top" className="hover:text-[#0E253F] transition-colors whitespace-nowrap">
+              <button
+                type="button"
+                onClick={() => setModal({ type: 'terms' })}
+                className="hover:text-[#0E253F] transition-colors whitespace-nowrap cursor-pointer"
+              >
                 {content.terms}
-              </a>
+              </button>
             </div>
           </footer>
           </div>
         </div>
       </div>
+      )}
 
       {/* Authentic Glassy Floating WhatsApp Capsule across ALL devices */}
       <FloatingWhatsApp

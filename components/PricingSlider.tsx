@@ -109,16 +109,35 @@ export function PricingSlider({
     const track = trackRef.current;
     if (!st.active || !track) return;
     const dx = e.clientX - st.startX;
-    if (Math.abs(dx) > 6) st.moved = true;
+    if (Math.abs(dx) > 6) {
+      if (!st.moved) {
+        st.moved = true;
+        try {
+          track.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore if browser rejects capture
+        }
+      }
+    }
     if (st.moved) {
       e.preventDefault();
       track.scrollLeft = st.startScroll - dx;
     }
   };
 
-  const endTrackDrag = () => {
+  const endTrackDrag = (e?: React.PointerEvent<HTMLDivElement>) => {
     const st = dragRef.current;
     if (!st.active) return;
+    const track = trackRef.current;
+    if (e && track) {
+      try {
+        if (track.hasPointerCapture(e.pointerId)) {
+          track.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore if not captured
+      }
+    }
     st.active = false;
     setIsDragging(false);
     if (st.moved) {
@@ -131,7 +150,7 @@ export function PricingSlider({
   return (
     <section
       id={id}
-      className={`w-full bg-[#F6F9FC] border-y border-[#E5ECF4] ${
+      className={`cv-auto w-full bg-[#F6F9FC] border-y border-[#E5ECF4] ${
         compact
           ? 'py-10 scroll-mt-[66px]'
           : 'py-[clamp(48px,4.8vw,74px)] px-[4%] scroll-mt-[84px]'
@@ -233,7 +252,7 @@ export function PricingSlider({
                 aria-hidden="true"
               />
               {plan.badge && (
-                <span className={`absolute top-2.5 start-2.5 rounded-full bg-[#0E253F]/90 backdrop-blur-sm text-white font-bold tracking-wide rtl:tracking-normal whitespace-nowrap shadow-sm ${
+                <span className={`absolute top-2.5 start-2.5 rounded-full bg-[#0E253F]/92 text-white font-bold tracking-wide rtl:tracking-normal whitespace-nowrap shadow-sm ${
                   compact ? 'px-2.5 py-0.5 text-[11.5px]' : 'px-3.5 py-1 text-[13.5px]'
                 }`}>
                   {plan.badge}

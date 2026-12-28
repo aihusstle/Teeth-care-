@@ -7,7 +7,6 @@ import {
   X,
   CheckCircle2,
   Play,
-  Pause,
   Calendar,
   Clock,
   ArrowRight,
@@ -39,6 +38,7 @@ import {
 import { ResultsShowcase } from './ResultsShowcase';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { trackContactEvent, trackLeadEvent } from '@/lib/tracking';
+import { parseClinicVideoUrl } from '@/lib/safe-url';
 
 export type ModalState =
   | { type: 'none' }
@@ -49,7 +49,9 @@ export type ModalState =
   | { type: 'gallery'; index: number }
   | { type: 'service'; service: ServiceItem }
   | { type: 'pricing'; plan: PricingPlan }
-  | { type: 'doctor'; doctor: SpecialistProfile };
+  | { type: 'doctor'; doctor: SpecialistProfile }
+  | { type: 'privacy' }
+  | { type: 'terms' };
 
 interface ClinicModalsProps {
   modal: ModalState;
@@ -185,7 +187,7 @@ function GalleryLightbox({
       className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-[#051221]/90 p-4 sm:p-8 cursor-pointer"
       role="dialog"
       aria-modal="true"
-      aria-label={meta?.title || (isAr ? 'معرض العيادة' : 'Clinic gallery')}
+      aria-label={meta?.title || 'Clinic gallery'}
     >
       {/* Prominent Fixed Top X Close Button — Always Visible on All Devices */}
       <button
@@ -231,8 +233,8 @@ function GalleryLightbox({
 
           <button
             type="button"
-            onClick={() => setIdx((prev) => prev - 1)}
-            aria-label={isAr ? 'الصورة السابقة' : 'Previous photo'}
+            onClick={() => setIdx((prev) => (isAr ? prev + 1 : prev - 1))}
+            aria-label={isAr ? 'الصورة التالية' : 'Previous photo'}
             className="absolute top-1/2 left-3 -translate-y-1/2 flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/92 text-[#0E253F] shadow-lg hover:bg-white cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" strokeWidth={2.2} />
@@ -240,8 +242,8 @@ function GalleryLightbox({
 
           <button
             type="button"
-            onClick={() => setIdx((prev) => prev + 1)}
-            aria-label={isAr ? 'الصورة التالية' : 'Next photo'}
+            onClick={() => setIdx((prev) => (isAr ? prev - 1 : prev + 1))}
+            aria-label={isAr ? 'الصورة السابقة' : 'Next photo'}
             className="absolute top-1/2 right-3 -translate-y-1/2 flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/92 text-[#0E253F] shadow-lg hover:bg-white cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" strokeWidth={2.2} />
@@ -270,22 +272,39 @@ function GalleryLightbox({
 
 function ModalBookFooter({
   bookLabel,
+  whatsappLabel,
+  whatsappText,
   onBook,
 }: {
   bookLabel: string;
+  whatsappLabel: string;
+  whatsappText: string;
   onBook: () => void;
 }) {
+  const waHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappText)}`;
   return (
-    <div className="mt-6 pt-5 border-t border-[#E2E8F0]">
+    <div className="shrink-0 border-t border-[#E2E8F0] bg-[#F7FAFD] px-5 sm:px-8 py-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
       <button
         type="button"
         onClick={onBook}
-        className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#0E253F] text-white text-[16.5px] font-semibold border border-transparent neon-book-pulse hover:bg-[#173558] transition-colors cursor-pointer"
+        className="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#0E253F] text-white text-[16.5px] font-semibold border border-transparent neon-book-pulse hover:bg-[#173558] transition-colors cursor-pointer"
       >
         <Calendar className="w-5 h-5 shrink-0" />
         <span>{bookLabel}</span>
         <ArrowRight className="w-5 h-5 rtl:rotate-180 shrink-0" />
       </button>
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => trackContactEvent('whatsapp')}
+        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white/90 border border-[#25D366]/65 text-[#0B4D26] text-[16px] font-bold hover:bg-[#25D366]/15 transition-colors whitespace-nowrap"
+      >
+        <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#25D366] text-white shrink-0">
+          <WhatsAppIcon className="w-4.5 h-4.5" />
+        </span>
+        <span>{whatsappLabel}</span>
+      </a>
     </div>
   );
 }
@@ -338,12 +357,15 @@ function ClinicModalInner({
   const [date, setDate] = useState('');
   const [timeSlot, setTimeSlot] = useState(m.timeSlots[0]);
   const [notes, setNotes] = useState('');
+  const [website, setWebsite] = useState('');
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [webhookSaved, setWebhookSaved] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const doctorDropdownRef = useRef<HTMLDivElement>(null);
 
   const [isPlaying, setIsPlaying] = useState(false);
+  const videoSource = parseClinicVideoUrl(process.env.NEXT_PUBLIC_CLINIC_VIDEO_URL);
 
   useEffect(() => {
     if (!serviceOpen && !doctorOpen) return;
@@ -401,8 +423,34 @@ function ClinicModalInner({
       return;
     }
     setError('');
+    setWebhookSaved(false);
     setSubmitted(true);
     trackLeadEvent(service);
+
+    // Optional silent background backup to the clinic's private Google Sheets webhook
+    void fetch('/api/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: name.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        service,
+        doctor: doctor || anyDoctorLabel,
+        date,
+        timeSlot,
+        notes: notes.trim(),
+        lang: isAr ? 'ar' : 'en',
+        website,
+      }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { saved?: boolean } | null) => {
+        if (data?.saved) setWebhookSaved(true);
+      })
+      .catch(() => {
+        // Non-blocking: WhatsApp booking always remains available
+      });
   };
 
   return (
@@ -416,11 +464,13 @@ function ClinicModalInner({
           {modal.type === 'service' && modal.service.title}
           {modal.type === 'pricing' && modal.plan.serviceTitle}
           {modal.type === 'doctor' && modal.doctor.name}
+          {modal.type === 'privacy' && content.privacy}
+          {modal.type === 'terms' && content.terms}
         </h3>
         <button
           type="button"
           onClick={onClose}
-          aria-label={isAr ? 'إغلاق النافذة' : 'Close modal'}
+          aria-label="Close modal"
           className="flex items-center justify-center w-10 h-10 rounded-full border border-[#CBD5E1] text-[#0E253F] hover:bg-[#EEF3F9] transition-colors cursor-pointer shrink-0"
         >
           <X className="w-5.5 h-5.5" />
@@ -472,6 +522,13 @@ function ClinicModalInner({
                       {notes}
                     </p>
                   )}
+                  {webhookSaved && (
+                    <p className="pt-1.5 border-t border-[#DCE4EE]/80 text-[13.5px] font-semibold text-[#169C49]">
+                      {isAr
+                        ? 'تم حفظ نسخة من طلبك لدى العيادة بنجاح.'
+                        : 'A copy of your request has been saved with the clinic.'}
+                    </p>
+                  )}
                 </div>
 
                 <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full">
@@ -496,6 +553,19 @@ function ClinicModalInner({
               </div>
             ) : (
               <form onSubmit={handleBookingSubmit} className="space-y-4.5" noValidate>
+                {/* Hidden honeypot field against automated spam */}
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="booking-website">Website</label>
+                  <input
+                    id="booking-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-[15.5px] font-semibold text-[#0E253F] mb-1.5">
@@ -842,51 +912,168 @@ function ClinicModalInner({
 
         {modal.type === 'video' && (
           <div className="space-y-5">
-            <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-[#DCE4EE] flex flex-col items-center justify-center px-4 text-center">
-              <Image
-                src={CLINIC_IMAGES.clinicInterior}
-                alt={m.videoTitle}
-                fill
-                sizes="(max-width: 768px) 92vw, 640px"
-                referrerPolicy="no-referrer"
-                className={`object-cover object-center transition-transform duration-700 ${
-                  isPlaying ? 'scale-[1.06]' : 'scale-100'
-                }`}
-              />
-              <div
-                className={`absolute inset-0 transition-colors duration-300 ${
-                  isPlaying ? 'bg-[#0E253F]/28' : 'bg-[#0E253F]/42'
-                }`}
-                aria-hidden="true"
-              />
+            <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-[#DCE4EE] bg-[#0E253F] flex flex-col items-center justify-center px-4 text-center">
+              {isPlaying && videoSource.kind === 'embed' ? (
+                <iframe
+                  src={videoSource.src}
+                  title={m.videoTitle}
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  className="absolute inset-0 w-full h-full border-0"
+                />
+              ) : isPlaying && videoSource.kind === 'direct' ? (
+                <video
+                  src={videoSource.src}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+              ) : (
+                <>
+                  <Image
+                    src={CLINIC_IMAGES.clinicInterior}
+                    alt={m.videoTitle}
+                    fill
+                    sizes="(max-width: 768px) 92vw, 640px"
+                    referrerPolicy="no-referrer"
+                    className="object-cover object-center"
+                  />
+                  <div
+                    className="absolute inset-0 bg-[#0E253F]/45"
+                    aria-hidden="true"
+                  />
+                  {videoSource.kind !== 'none' && (
+                    <button
+                      type="button"
+                      onClick={() => setIsPlaying(true)}
+                      className="relative z-10 flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white/95 text-[#0E253F] shadow-xl hover:scale-105 transition-transform cursor-pointer"
+                      aria-label={isAr ? 'تشغيل الفيديو' : 'Play video'}
+                    >
+                      <Play className="w-7 h-7 sm:w-9 sm:h-9 ms-1 fill-[#0E253F]" />
+                    </button>
+                  )}
+                  <p className={`relative z-10 ${videoSource.kind !== 'none' ? 'mt-3 sm:mt-4' : ''} text-[18px] sm:text-[21px] font-semibold text-white drop-shadow`}>
+                    {videoSource.kind !== 'none'
+                      ? m.videoIdle
+                      : isAr
+                        ? 'فيديو الجولة التعريفية قريباً'
+                        : 'Clinic Tour Video Coming Soon'}
+                  </p>
+                  <p className="relative z-10 mt-1 text-[14px] sm:text-[15.5px] text-white/90 drop-shadow max-w-md leading-snug">
+                    {videoSource.kind !== 'none'
+                      ? m.videoSub
+                      : isAr
+                        ? 'يمكنك حجز زيارة سريعة للتعرف على العيادة والفريق مباشرة.'
+                        : 'Schedule a quick visit to meet our team and tour the clinic in person.'}
+                  </p>
+                </>
+              )}
+            </div>
+            <p className="text-[16px] sm:text-[17.5px] text-[#1E2E42] leading-relaxed">{m.videoDesc}</p>
+            {videoSource.kind === 'none' && (
               <button
                 type="button"
-                onClick={() => setIsPlaying((p) => !p)}
-                className="relative z-10 flex items-center justify-center w-20 h-20 rounded-full bg-white/95 text-[#0E253F] shadow-xl hover:scale-105 transition-transform cursor-pointer"
-                aria-label={
-                  isPlaying
-                    ? isAr
-                      ? 'إيقاف المعاينة'
-                      : 'Pause preview'
-                    : isAr
-                      ? 'تشغيل المعاينة'
-                      : 'Play preview'
-                }
+                onClick={() => onBookService(content.mobileServices[0].title)}
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#0E253F] text-white text-[15.5px] sm:text-[16.5px] font-semibold border border-transparent neon-book-pulse hover:bg-[#173558] transition-colors cursor-pointer"
               >
-                {isPlaying ? (
-                  <Pause className="w-9 h-9" />
-                ) : (
-                  <Play className="w-9 h-9 ms-1 fill-[#0E253F]" />
-                )}
+                <Calendar className="w-5 h-5 shrink-0" />
+                <span>
+                  {isAr ? 'احجز جولة أو استشارة بالعيادة' : 'Book a Clinic Tour or Visit'}
+                </span>
               </button>
-              <p className="relative z-10 mt-4 text-[20px] font-semibold text-white drop-shadow">
-                {isPlaying ? m.videoActive : m.videoIdle}
-              </p>
-              <p className="relative z-10 mt-1 text-[16px] text-white/90 drop-shadow">
-                {m.videoSub}
+            )}
+          </div>
+        )}
+
+        {modal.type === 'privacy' && (
+          <div className="space-y-4 text-[16px] text-[#1E2E42] leading-relaxed">
+            <p className="text-[#0E253F] font-semibold">
+              {isAr
+                ? 'نحن في عيادة سمايل أورا نلتزم بحماية خصوصية بيانات مرضانا وزوار موقعنا.'
+                : 'At SmileAura Dental Clinic, we are committed to protecting the privacy of our patients and website visitors.'}
+            </p>
+            <div className="space-y-2">
+              <h4 className="font-bold text-[#0E253F]">
+                {isAr ? '1. البيانات التي نجمعها' : '1. Information We Collect'}
+              </h4>
+              <p>
+                {isAr
+                  ? 'عند إرسال طلب حجز، نجمع الاسم، رقم الهاتف، البريد الإلكتروني، الخدمة المختارة، الطبيب المفضل، التاريخ/الوقت، وأي ملاحظات تختار إضافتها طوعاً.'
+                  : 'When you submit a booking request, we collect your name, phone number, email address, selected service, preferred doctor, date/time slot, and any notes you choose to provide.'}
               </p>
             </div>
-            <p className="text-[18px] text-[#1E2E42] leading-relaxed">{m.videoDesc}</p>
+            <div className="space-y-2">
+              <h4 className="font-bold text-[#0E253F]">
+                {isAr ? '2. كيف تُستخدم البيانات وتُحفظ' : '2. How Your Data Is Used & Stored'}
+              </h4>
+              <p>
+                {isAr
+                  ? 'تُستخدم بياناتك فقط للتواصل معك وتأكيد موعدك عبر واتساب أو الهاتف. عند تفعيل الربط الخاص بالعيادة، تُحفظ نسخة من الطلب في جدول بيانات خاص ومقيد بالعيادة وحدها دون مشاركته مع أطراف ثالثة لأغراض تسويقية.'
+                  : 'Your details are used solely to contact you and confirm your appointment via WhatsApp or phone. When enabled by the clinic, a copy of the request is stored privately in the clinic’s restricted booking sheet and is never sold or shared with third-party marketers.'}
+              </p>
+            </div>
+            <div className="space-y-2">
+              <h4 className="font-bold text-[#0E253F]">
+                {isAr ? '3. ملفات الارتباط والتحليلات' : '3. Cookies & Analytics'}
+              </h4>
+              <p>
+                {isAr
+                  ? 'قد تُستخدم أدوات قياس أداء وإعلانات اختيارية (مثل Google Analytics أو Meta Pixel) فقط عند تفعيلها من قِبل العيادة لفهم عدد الزيارات وتحسين جودة الخدمة.'
+                  : 'Optional analytics and advertising pixels (such as Google Analytics or Meta Pixel) operate only when configured by the clinic to measure site performance and improve patient experience.'}
+              </p>
+            </div>
+            <div className="space-y-2">
+              <h4 className="font-bold text-[#0E253F]">
+                {isAr ? '4. حقوقك والتواصل معنا' : '4. Your Rights & Contact'}
+              </h4>
+              <p>
+                {isAr
+                  ? `يمكنك طلب تعديل أو حذف بياناتك في أي وقت بالتواصل معنا عبر البريد: ${content.email}.`
+                  : `You may request access to, correction, or deletion of your personal details at any time by contacting us at ${content.email}.`}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {modal.type === 'terms' && (
+          <div className="space-y-4 text-[16px] text-[#1E2E42] leading-relaxed">
+            <p className="text-[#0E253F] font-semibold">
+              {isAr
+                ? 'باستخدام هذا الموقع فإنك توافق على الشروط الأساسية التالية:'
+                : 'By using this website, you agree to the following basic terms:'}
+            </p>
+            <div className="space-y-2">
+              <h4 className="font-bold text-[#0E253F]">
+                {isAr ? '1. الطبيعة المعلوماتية للمحتوى' : '1. Informational Purpose'}
+              </h4>
+              <p>
+                {isAr
+                  ? 'المعلومات والأسعار المعروضة على الموقع إرشادية ولا تغني عن الفحص الطبي المباشر والتشخيص الفردي لدى طبيب الأسنان المختص.'
+                  : 'All treatment details and estimated prices displayed on this site are informational only and do not replace an in-person clinical examination and diagnosis.'}
+              </p>
+            </div>
+            <div className="space-y-2">
+              <h4 className="font-bold text-[#0E253F]">
+                {isAr ? '2. طلبات الحجز وتأكيد المواعيد' : '2. Booking Requests'}
+              </h4>
+              <p>
+                {isAr
+                  ? 'إرسال النموذج يُعد طلباً مبدئياً للموعد، ولا يصبح الموعد مؤكداً إلا بعد تأكيد فريق العيادة عبر واتساب أو الاتصال الهاتفي.'
+                  : 'Submitting the booking form constitutes an appointment request. A visit is confirmed only after our clinic team confirms the time with you via WhatsApp or phone.'}
+              </p>
+            </div>
+            <div className="space-y-2">
+              <h4 className="font-bold text-[#0E253F]">
+                {isAr ? '3. حقوق المحتوى والصور' : '3. Content & Intellectual Property'}
+              </h4>
+              <p>
+                {isAr
+                  ? 'جميع النصوص والتصميم والشعارات مملوكة للعيادة ولا يجوز إعادة نسخها أو استخدامها تجارياً دون إذن مسبق.'
+                  : 'All copy, branding, and visual materials on this site belong to the clinic and may not be copied or reused commercially without prior permission.'}
+              </p>
+            </div>
           </div>
         )}
 
@@ -917,10 +1104,6 @@ function ClinicModalInner({
                 </div>
               ))}
             </div>
-            <ModalBookFooter
-              bookLabel={m.bookConsultation}
-              onBook={() => onBookService(allBookingChoices[0].value)}
-            />
           </div>
         )}
 
@@ -955,10 +1138,6 @@ function ClinicModalInner({
                 </li>
               ))}
             </ul>
-            <ModalBookFooter
-              bookLabel={`${m.bookServicePrefix} ${modal.service.title}`}
-              onBook={() => onBookService(modal.service.title)}
-            />
           </div>
         )}
 
@@ -1024,10 +1203,6 @@ function ClinicModalInner({
                 ))}
               </ul>
             </div>
-            <ModalBookFooter
-              bookLabel={`${m.bookServicePrefix} — ${modal.plan.price}`}
-              onBook={() => onBookService(`${modal.plan.serviceTitle} (${modal.plan.price})`)}
-            />
           </div>
         )}
 
@@ -1092,10 +1267,6 @@ function ClinicModalInner({
                 </p>
               </div>
             </div>
-            <ModalBookFooter
-              bookLabel={m.bookWithDoctor(modal.doctor.name)}
-              onBook={() => onBookService(allBookingChoices[0].value, modal.doctor.name)}
-            />
           </div>
         )}
 
@@ -1105,6 +1276,43 @@ function ClinicModalInner({
           </div>
         )}
       </div>
+
+      {/* Pinned Sticky Bottom Booking Bar on Services, Pricing, Doctors & About */}
+      {modal.type === 'service' && (
+        <ModalBookFooter
+          bookLabel={`${m.bookServicePrefix} ${modal.service.title}`}
+          whatsappLabel={content.bookNowWhatsapp}
+          whatsappText={`${content.whatsappMessage} (${modal.service.title})`}
+          onBook={() => onBookService(modal.service.title)}
+        />
+      )}
+
+      {modal.type === 'pricing' && (
+        <ModalBookFooter
+          bookLabel={`${m.bookServicePrefix} — ${modal.plan.price}`}
+          whatsappLabel={content.bookNowWhatsapp}
+          whatsappText={`${content.whatsappMessage} (${modal.plan.serviceTitle} - ${modal.plan.price})`}
+          onBook={() => onBookService(`${modal.plan.serviceTitle} (${modal.plan.price})`)}
+        />
+      )}
+
+      {modal.type === 'doctor' && (
+        <ModalBookFooter
+          bookLabel={m.bookWithDoctor(modal.doctor.name)}
+          whatsappLabel={content.bookNowWhatsapp}
+          whatsappText={`${content.whatsappMessage} (${modal.doctor.name})`}
+          onBook={() => onBookService(allBookingChoices[0].value, modal.doctor.name)}
+        />
+      )}
+
+      {modal.type === 'about' && (
+        <ModalBookFooter
+          bookLabel={m.bookConsultation}
+          whatsappLabel={content.bookNowWhatsapp}
+          whatsappText={content.whatsappMessage}
+          onBook={() => onBookService(allBookingChoices[0].value)}
+        />
+      )}
     </>
   );
 }

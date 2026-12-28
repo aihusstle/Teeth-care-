@@ -91,7 +91,7 @@ export function BeforeAfterSlider({
           draggable={false}
           className="object-cover object-center brightness-[1.06] contrast-[1.06] saturate-[1.04]"
         />
-        <span className="absolute bottom-3.5 right-4 px-4 py-1 rounded-full bg-[#0E253F]/82 backdrop-blur-sm text-white text-[clamp(13.5px,1.1vw,16.5px)] font-semibold pointer-events-none whitespace-nowrap">
+        <span className="absolute bottom-3.5 right-4 px-4 py-1 rounded-full bg-[#0E253F]/88 text-white text-[clamp(13.5px,1.1vw,16.5px)] font-semibold pointer-events-none whitespace-nowrap">
           {afterLabel}
         </span>
       </div>
@@ -111,7 +111,7 @@ export function BeforeAfterSlider({
           draggable={false}
           className={`object-cover object-center ${beforeFilterClass}`}
         />
-        <span className="absolute bottom-3.5 left-4 px-4 py-1 rounded-full bg-[#241E1A]/78 backdrop-blur-sm text-white text-[clamp(13.5px,1.1vw,16.5px)] font-semibold pointer-events-none whitespace-nowrap">
+        <span className="absolute bottom-3.5 left-4 px-4 py-1 rounded-full bg-[#241E1A]/85 text-white text-[clamp(13.5px,1.1vw,16.5px)] font-semibold pointer-events-none whitespace-nowrap">
           {beforeLabel}
         </span>
       </div>

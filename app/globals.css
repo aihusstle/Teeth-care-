@@ -122,63 +122,47 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .gallery-track-left,
-  .gallery-track-right,
-  .neon-book-pulse,
-  .neon-book-pulse-dark {
+  .gallery-track-right {
     animation: none;
   }
 }
 
-/* Electric Sapphire Neon Selection Glow (persists until another item is selected) */
+/* Defer layout and paint of off-screen sections for faster initial load and scrolling */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+
+/* Refined Luxury Medical Selection & Button Elevation (Static, GPU-friendly, zero pulsing repaint) */
 .neon-active {
-  border-color: #2f96ff !important;
+  border-color: #0E253F !important;
   box-shadow:
-    0 0 0 1.5px rgba(77, 168, 255, 0.96),
-    0 0 18px rgba(42, 140, 255, 0.5),
-    0 0 36px rgba(42, 140, 255, 0.24) !important;
+    0 0 0 1.5px rgba(14, 37, 63, 0.22),
+    0 8px 20px rgba(14, 37, 63, 0.12) !important;
 }
 
 .neon-active-dark {
-  border-color: #70c3ff !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
   box-shadow:
-    0 0 0 2px rgba(112, 195, 255, 0.98),
-    0 0 22px rgba(58, 162, 255, 0.72),
-    0 0 44px rgba(58, 162, 255, 0.36) !important;
-}
-
-@keyframes neon-book-beckon {
-  0%, 100% {
-    box-shadow:
-      0 0 0 1px rgba(77, 168, 255, 0.34),
-      0 4px 14px rgba(42, 140, 255, 0.28);
-  }
-  50% {
-    box-shadow:
-      0 0 0 2.5px rgba(110, 194, 255, 0.95),
-      0 0 24px rgba(42, 140, 255, 0.72),
-      0 0 44px rgba(42, 140, 255, 0.36);
-  }
-}
-
-@keyframes neon-book-beckon-dark {
-  0%, 100% {
-    box-shadow:
-      0 0 0 1px rgba(126, 200, 255, 0.4),
-      0 0 12px rgba(58, 162, 255, 0.32);
-  }
-  50% {
-    box-shadow:
-      0 0 0 2.5px rgba(156, 214, 255, 1),
-      0 0 26px rgba(92, 184, 255, 0.85),
-      0 0 48px rgba(58, 162, 255, 0.48);
-  }
+    0 0 0 1.5px rgba(255, 255, 255, 0.28),
+    0 10px 24px rgba(0, 0, 0, 0.28) !important;
 }
 
 .neon-book-pulse {
-  animation: neon-book-beckon 2.5s ease-in-out infinite;
+  box-shadow: 0 6px 18px rgba(14, 37, 63, 0.18);
+  transition: box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.neon-book-pulse:hover {
+  box-shadow: 0 10px 24px rgba(14, 37, 63, 0.24);
 }
 
 .neon-book-pulse-dark {
-  animation: neon-book-beckon-dark 2.5s ease-in-out infinite;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  transition: box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.neon-book-pulse-dark:hover {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.26);
 }
 
