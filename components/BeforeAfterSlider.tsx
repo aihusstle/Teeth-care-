@@ -85,7 +85,8 @@ export function BeforeAfterSlider({
           src={image}
           alt={`${alt} - ${afterLabel}`}
           fill
-          quality={80}
+          quality={75}
+          decoding="async"
           sizes="(max-width: 768px) 100vw, 58vw"
           referrerPolicy="no-referrer"
           draggable={false}
@@ -105,7 +106,8 @@ export function BeforeAfterSlider({
           src={image}
           alt={`${alt} - ${beforeLabel}`}
           fill
-          quality={80}
+          quality={75}
+          decoding="async"
           sizes="(max-width: 768px) 100vw, 58vw"
           referrerPolicy="no-referrer"
           draggable={false}

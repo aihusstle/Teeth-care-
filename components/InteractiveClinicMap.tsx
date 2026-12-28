@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, MapPin } from 'lucide-react';
 import { GOOGLE_MAPS_URL } from '@/lib/translations';
 import { trackContactEvent } from '@/lib/tracking';
@@ -19,10 +19,34 @@ export function InteractiveClinicMap({
   address,
   compact = false,
 }: InteractiveClinicMapProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
   const [loaded, setLoaded] = useState(false);
+
+  // Defer heavy map iframe mounting until the user scrolls near the Location section
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      const id = window.setTimeout(() => setShouldLoad(true), 0);
+      return () => window.clearTimeout(id);
+    }
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoad(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin: '280px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   return (
     <div
+      ref={containerRef}
       className={`relative w-full rounded-2xl border border-[#CBD5E1] bg-[#EEF3F9] overflow-hidden ${
         compact ? 'h-[210px]' : 'h-[340px] lg:h-[380px]'
       }`}
@@ -39,16 +63,18 @@ export function InteractiveClinicMap({
         </div>
       )}
 
-      <iframe
-        title={label}
-        src={CLINIC_MAP_EMBED}
-        loading="lazy"
-        referrerPolicy="no-referrer-when-downgrade"
-        onLoad={() => setLoaded(true)}
-        className={`relative z-10 w-full h-full border-0 transition-opacity duration-300 ${
-          loaded ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
+      {shouldLoad && (
+        <iframe
+          title={label}
+          src={CLINIC_MAP_EMBED}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          onLoad={() => setLoaded(true)}
+          className={`relative z-10 w-full h-full border-0 transition-opacity duration-300 ${
+            loaded ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      )}
 
       {/* Crisp Floating Clinic Badge */}
       <a

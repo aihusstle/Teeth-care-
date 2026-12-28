@@ -50,7 +50,7 @@ export function MapActionButtons({
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => trackContactEvent('whatsapp')}
-        className={`inline-flex items-center justify-center rounded-full bg-white/85 backdrop-blur-md border border-[#25D366]/65 text-[#0B4D26] font-bold shadow-[0_6px_18px_rgba(37,211,102,0.18),inset_0_1px_1px_rgba(255,255,255,0.9)] hover:bg-[#25D366]/15 hover:border-[#25D366] transition-all whitespace-nowrap min-w-0 ${
+        className={`inline-flex items-center justify-center rounded-full bg-white/96 border border-[#25D366]/65 text-[#0B4D26] font-bold shadow-[0_6px_18px_rgba(37,211,102,0.16)] hover:bg-[#25D366]/12 hover:border-[#25D366] transition-colors whitespace-nowrap min-w-0 ${
           compact
             ? 'gap-2 py-2 px-3 text-[14.5px] min-[410px]:text-[15.5px]'
             : 'gap-2.5 py-3 px-6 text-[clamp(15px,1.2vw,17.5px)]'

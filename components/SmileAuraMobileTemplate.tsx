@@ -161,7 +161,7 @@ export function SmileAuraMobileTemplate({
         <div className="flex items-center justify-between px-2.5 min-[380px]:px-3.5 sm:px-4 h-[66px] gap-1.5 min-[380px]:gap-2">
           <a href="#m-top" className="inline-flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
             <span
-              className="flex items-center justify-center w-8 h-8 min-[380px]:w-8.5 min-[380px]:h-8.5 sm:w-9 sm:h-9 rounded-xl border-[1.7px] border-[#0E253F]/90 bg-white/60 backdrop-blur-[2px] text-[#0E253F] shrink-0"
+              className="flex items-center justify-center w-8 h-8 min-[380px]:w-8.5 min-[380px]:h-8.5 sm:w-9 sm:h-9 rounded-xl border-[1.7px] border-[#0E253F]/90 bg-white/92 text-[#0E253F] shrink-0"
               aria-hidden="true"
             >
               <Smile className="w-4.5 h-4.5 min-[380px]:w-5 min-[380px]:h-5 sm:w-5.5 sm:h-5.5" strokeWidth={1.75} />

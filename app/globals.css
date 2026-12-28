@@ -72,65 +72,21 @@ body {
   background-size: 40px 40px, 40px 40px, 160px 160px, 190px 190px;
 }
 
-@keyframes gallery-marquee-left {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes gallery-marquee-right {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.gallery-track-left {
-  animation: gallery-marquee-left 42s linear infinite;
-  will-change: transform;
-}
-
-.gallery-track-right {
-  animation: gallery-marquee-right 48s linear infinite;
-  will-change: transform;
-}
-
-.gallery-row:hover .gallery-track-left,
-.gallery-row:hover .gallery-track-right,
-.gallery-paused .gallery-track-left,
-.gallery-paused .gallery-track-right {
-  animation-play-state: paused;
-}
-
-@keyframes gallery-sheen-sweep {
-  0% {
-    transform: translateX(-140%) skewX(-18deg);
-  }
-  100% {
-    transform: translateX(240%) skewX(-18deg);
-  }
-}
-
-.gallery-card:hover .gallery-sheen {
-  animation: gallery-sheen-sweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gallery-track-left,
-  .gallery-track-right {
-    animation: none;
-  }
-}
+/* Unused marquee keyframes removed — gallery now runs pure GPU translate3d compositor loops */
 
 /* Defer layout and paint of off-screen sections for faster initial load and scrolling */
 .cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: auto 560px;
+}
+
+/* Hide scrollbars cleanly while keeping native horizontal touch/momentum scrolling */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Refined Luxury Medical Selection & Button Elevation (Static, GPU-friendly, zero pulsing repaint) */

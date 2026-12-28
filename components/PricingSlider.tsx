@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import {
   ArrowLeft,
@@ -59,35 +59,47 @@ export function PricingSlider({
     setActiveIndex(bounded);
   };
 
-  const handleScroll = () => {
-    const track = trackRef.current;
-    if (!track) return;
-    const isRtl =
-      typeof window !== 'undefined' &&
-      window.getComputedStyle(track).direction === 'rtl';
-    const children = Array.from(track.children) as HTMLElement[];
-    const trackRect = track.getBoundingClientRect();
-    const trackAnchor = compact
-      ? trackRect.left + trackRect.width / 2
-      : isRtl
-        ? trackRect.right
-        : trackRect.left;
-    let closest = 0;
-    let minDiff = Infinity;
-    children.forEach((child, idx) => {
-      const rect = child.getBoundingClientRect();
-      const childAnchor = compact
-        ? rect.left + rect.width / 2
-        : isRtl
-          ? rect.right
-          : rect.left;
-      const diff = Math.abs(childAnchor - trackAnchor);
-      if (diff < minDiff) {
-        minDiff = diff;
-        closest = idx;
+  const scrollRafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
       }
+    };
+  }, []);
+
+  const handleScroll = () => {
+    if (scrollRafRef.current !== null) return;
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const track = trackRef.current;
+      if (!track) return;
+      const isRtl = window.getComputedStyle(track).direction === 'rtl';
+      const children = Array.from(track.children) as HTMLElement[];
+      const trackRect = track.getBoundingClientRect();
+      const trackAnchor = compact
+        ? trackRect.left + trackRect.width / 2
+        : isRtl
+          ? trackRect.right
+          : trackRect.left;
+      let closest = 0;
+      let minDiff = Infinity;
+      children.forEach((child, idx) => {
+        const rect = child.getBoundingClientRect();
+        const childAnchor = compact
+          ? rect.left + rect.width / 2
+          : isRtl
+            ? rect.right
+            : rect.left;
+        const diff = Math.abs(childAnchor - trackAnchor);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closest = idx;
+        }
+      });
+      setActiveIndex((prev) => (prev === closest ? prev : closest));
     });
-    setActiveIndex(closest);
   };
 
   const handleTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
